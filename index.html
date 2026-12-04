@@ -197,8 +197,6 @@
       <h2 id="contact-heading">Написать автору сайта</h2>
       <p>Сообщение будет отправлено на электронную почту. Ваш адрес можно будет использовать для ответа.</p>
       <form id="contact-form" method="post" target="_blank">
-        <label for="contact-name">Имя</label>
-        <input id="contact-name" name="name" type="text" maxlength="100" autocomplete="name" required>
         <label for="contact-email">Ваш email</label>
         <input id="contact-email" name="email" type="email" maxlength="254" autocomplete="email" required>
         <label for="contact-message">Сообщение</label>
@@ -207,7 +205,7 @@
           <div id="contact-recaptcha"></div>
         </div>
         <button id="contact-submit" type="submit" disabled>Отправить сообщение</button>
-        <p id="contact-status" role="status" aria-live="polite">Форма станет доступна после настройки владельцем сайта.</p>
+        <p id="contact-status" role="status" aria-live="polite">Загружается проверка от ботов…</p>
       </form>
     </section>
   </main>

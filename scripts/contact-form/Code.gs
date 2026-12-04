@@ -4,7 +4,6 @@ const SITE_HOST = "book.snuffl.ru";
 
 function doPost(event) {
   const parameters = event && event.parameter ? event.parameter : {};
-  const name = (parameters.name || "").trim();
   const email = (parameters.email || "").trim();
   const message = (parameters.message || "").trim();
   const token = (parameters["g-recaptcha-response"] || "").trim();
@@ -18,9 +17,6 @@ function doPost(event) {
   }
 
   if (
-    !name ||
-    name.length > 100 ||
-    /[\r\n]/.test(name) ||
     !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ||
     email.length > 254 ||
     !message ||
@@ -76,7 +72,7 @@ function doPost(event) {
       to: recipient,
       replyTo: email,
       subject: "Сообщение с сайта ZeroBooks",
-      body: "Имя: " + name + "\nEmail: " + email + "\n\n" + message
+      body: "Email: " + email + "\n\n" + message
     });
     cache.put(emailKey, "sent", 60);
   } catch (error) {
