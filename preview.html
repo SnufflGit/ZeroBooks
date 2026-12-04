@@ -56,6 +56,13 @@
     select { max-width: 180px; }
     button:hover, a.btn:hover { background: #383838; }
     button:disabled { opacity: 0.45; cursor: default; }
+    .image-nav {
+      min-width: 44px;
+      padding: 4px 8px;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+    }
     #zoom-value {
       min-width: 58px;
       text-align: center;
@@ -214,8 +221,8 @@
       <span id="zoom-value">100%</span>
       <button type="button" id="zoom-in" title="Увеличить">+</button>
       <button type="button" id="zoom-reset" title="Сбросить масштаб">Сброс</button>
-      <button type="button" id="previous-image" title="Предыдущее изображение">← Изображение</button>
-      <button type="button" id="next-image" title="Следующее изображение">Изображение →</button>
+      <button type="button" class="image-nav" id="previous-image" title="Предыдущее изображение" aria-label="Предыдущее изображение">←</button>
+      <button type="button" class="image-nav" id="next-image" title="Следующее изображение" aria-label="Следующее изображение">→</button>
       <button type="button" id="fullscreen" title="Полноэкранный режим">⛶</button>
     </div>
   </header>
