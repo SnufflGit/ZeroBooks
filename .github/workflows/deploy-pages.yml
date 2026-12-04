@@ -30,8 +30,14 @@ jobs:
       - name: Generate image thumbnails
         run: python scripts/generate_thumbnails.py
 
+      - name: Generate image catalogue
+        run: python scripts/generate_image_catalog.py
+
       - name: Extract book cover previews
         run: python scripts/extract_epub_covers.py
+
+      - name: Generate book catalogue
+        run: python scripts/generate_book_catalog.py
 
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5

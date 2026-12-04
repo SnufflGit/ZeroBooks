@@ -329,17 +329,13 @@
 
     function isSafeImagePath(path) {
       return typeof path === "string" &&
-        (path.startsWith("assets/images/") ||
-         path.startsWith("https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/assets/images/")) &&
+        path.startsWith("assets/images/") &&
         !path.includes("..") &&
         !path.includes("\\");
     }
 
     function getRelativeImagePath(src) {
-      const rawPrefix = "https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/";
-      const repositoryPath = src.startsWith(rawPrefix)
-        ? decodeURIComponent(src.slice(rawPrefix.length))
-        : decodeURIComponent(src);
+      const repositoryPath = decodeURIComponent(src);
       return repositoryPath.slice("assets/images/".length);
     }
 
@@ -418,7 +414,7 @@
         gallery.appendChild(section);
       });
 
-      if (firstThumbnail) openImage(firstThumbnail.src, firstThumbnail);
+      if (firstThumbnail) openImage(firstThumbnail.dataset.source, firstThumbnail);
     }
 
     const mediaExtensions = /\.(?:png|jpe?g|gif|webp|avif|bmp|svg)$/i;
@@ -427,9 +423,8 @@
       return path.split("/").map(encodeURIComponent).join("/");
     }
 
-    function toRawUrl(repositoryPath) {
-      return "https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/" +
-        encodePath(repositoryPath);
+    function toImageUrl(repositoryPath) {
+      return encodePath(repositoryPath);
     }
 
     function toThumbnailUrl(src) {
@@ -441,7 +436,7 @@
     function buildCatalog(repositoryPaths) {
       allMedia = repositoryPaths
         .filter((path) => mediaExtensions.test(path))
-        .map((path) => toRawUrl(path))
+        .map((path) => toImageUrl(path))
         .sort((a, b) => getRelativeImagePath(a).localeCompare(getRelativeImagePath(b), "ru"));
 
       mediaByFolder = new Map();
@@ -482,18 +477,17 @@
       gallery.innerHTML = "";
 
       try {
-        const response = await fetch(
-          "https://api.github.com/repos/SnufflGit/ZeroBooks/git/trees/main?recursive=1",
-          { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } }
-        );
-        if (!response.ok) throw new Error("GitHub API unavailable");
+        const response = await fetch("assets/images/catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Image catalogue unavailable");
 
-        const tree = await response.json();
-        const files = Array.isArray(tree.tree) ? tree.tree : [];
-        const repositoryPaths = files
-          .filter((item) => item.type === "blob" && mediaExtensions.test(item.path))
-          .filter((item) => item.path.startsWith("assets/images/"))
-          .map((item) => item.path);
+        const data = await response.json();
+        if (!data || !Array.isArray(data.files)) {
+          throw new Error("Invalid image catalogue");
+        }
+
+        const repositoryPaths = data.files
+          .filter((path) => typeof path === "string")
+          .filter((path) => path.startsWith("assets/images/") && mediaExtensions.test(path));
         buildCatalog(repositoryPaths);
       } catch (error) {
         console.error("Не удалось обновить список медиа", error);

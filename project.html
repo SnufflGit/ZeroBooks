@@ -183,17 +183,18 @@
     async function loadCatalog() {
       status.textContent = "Обновление каталога...";
       try {
-        const response = await fetch(
-          "https://api.github.com/repos/SnufflGit/ZeroBooks/git/trees/main?recursive=1",
-          { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } }
-        );
-        if (!response.ok) throw new Error("GitHub API unavailable");
+        const response = await fetch(bookDirectory + "catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Book catalogue unavailable");
 
-        const tree = await response.json();
-        const files = tree.tree
-          .filter((item) => item.type === "blob")
-          .filter((item) => item.path.startsWith(bookDirectory) && /\.epub$/i.test(item.path))
-          .map((item) => ({ path: item.path }))
+        const data = await response.json();
+        if (!data || !Array.isArray(data.files)) {
+          throw new Error("Invalid book catalogue");
+        }
+
+        const files = data.files
+          .filter((path) => typeof path === "string")
+          .filter((path) => path.startsWith(bookDirectory) && /\.epub$/i.test(path))
+          .map((path) => ({ path }))
           .sort((a, b) => titleFromFile(a.path).localeCompare(titleFromFile(b.path), "ru"));
 
         let covers = {};
