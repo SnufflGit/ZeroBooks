@@ -48,7 +48,10 @@
       gap: 14px;
     }
     a {
-      display: block;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
       padding: 18px 14px;
       border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 12px;
@@ -57,6 +60,11 @@
       font-size: 20px;
       font-weight: 700;
       text-decoration: none;
+    }
+    .icon {
+      width: 20px;
+      height: 20px;
+      flex: 0 0 auto;
     }
     a:hover, a:focus-visible {
       background: rgba(255, 255, 255, 0.22);
@@ -78,9 +86,14 @@
   <main>
     <h1>ZeroBooks</h1>
     <nav aria-label="Разделы">
-      <a href="preview.html">Нейрослоп</a>
-      <a href="project.html">Проект Нулевой</a>
+      <a href="preview.html"><i class="icon" data-lucide="images" aria-hidden="true"></i>Нейрослоп</a>
+      <a href="project.html"><i class="icon" data-lucide="book-open" aria-hidden="true"></i>Проект Нулевой</a>
     </nav>
   </main>
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
+  </script>
 </body>
 </html>

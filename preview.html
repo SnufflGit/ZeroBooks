@@ -58,16 +58,15 @@
     button:disabled { opacity: 0.45; cursor: default; }
     #back-link {
       min-width: 44px;
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1;
     }
     .image-nav {
       min-width: 44px;
       padding: 4px 8px;
-      font-size: 26px;
-      font-weight: 900;
-      line-height: 1;
+    }
+    .icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
     }
     #zoom-value {
       min-width: 58px;
@@ -217,18 +216,18 @@
   <header>
     <h1>Каталог</h1>
     <div class="controls">
-      <a id="back-link" class="btn" href="index.html" title="На главную" aria-label="На главную">←</a>
+      <a id="back-link" class="btn" href="index.html" title="На главную" aria-label="На главную"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
       <select id="folder-selector" aria-label="Папка изображений">
         <option value="">Все изображения</option>
       </select>
-      <button type="button" id="refresh-media" title="Обновить список медиа">↻</button>
-      <button type="button" id="zoom-out" title="Уменьшить">−</button>
+      <button type="button" id="refresh-media" title="Обновить список медиа" aria-label="Обновить список медиа"><i class="icon" data-lucide="refresh-cw" aria-hidden="true"></i></button>
+      <button type="button" id="zoom-out" title="Уменьшить" aria-label="Уменьшить"><i class="icon" data-lucide="minus" aria-hidden="true"></i></button>
       <span id="zoom-value">100%</span>
-      <button type="button" id="zoom-in" title="Увеличить">+</button>
-      <button type="button" id="zoom-reset" title="Сбросить масштаб">Сброс</button>
-      <button type="button" class="image-nav" id="previous-image" title="Предыдущее изображение" aria-label="Предыдущее изображение">←</button>
-      <button type="button" class="image-nav" id="next-image" title="Следующее изображение" aria-label="Следующее изображение">→</button>
-      <button type="button" id="fullscreen" title="Полноэкранный режим">⛶</button>
+      <button type="button" id="zoom-in" title="Увеличить" aria-label="Увеличить"><i class="icon" data-lucide="plus" aria-hidden="true"></i></button>
+      <button type="button" id="zoom-reset" title="Сбросить масштаб"><i class="icon" data-lucide="rotate-ccw" aria-hidden="true"></i> Сброс</button>
+      <button type="button" class="image-nav" id="previous-image" title="Предыдущее изображение" aria-label="Предыдущее изображение"><i class="icon" data-lucide="chevron-left" aria-hidden="true"></i></button>
+      <button type="button" class="image-nav" id="next-image" title="Следующее изображение" aria-label="Следующее изображение"><i class="icon" data-lucide="chevron-right" aria-hidden="true"></i></button>
+      <button type="button" id="fullscreen" title="Полноэкранный режим" aria-label="Полноэкранный режим"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
     </div>
   </header>
 
@@ -240,7 +239,11 @@
     </section>
   </main>
 
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
   <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
+
     const gallery = document.getElementById("gallery");
     const viewport = document.getElementById("viewport");
     const previewImage = document.getElementById("preview-image");

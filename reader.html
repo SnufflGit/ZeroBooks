@@ -51,10 +51,18 @@
     .controls-group a.back-to-catalog {
       min-width: 41px;
       padding: 5.76px 9.6px;
-      font-size: 23.04px;
-      font-weight: 900;
       line-height: 1;
       text-align: center;
+    }
+    .icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    .icon-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
     #reading-progress {
       padding: 7.2px 4.8px;
@@ -133,7 +141,6 @@
       right: 10px;
       min-width: 53px;
       min-height: 53px;
-      font-size: 28.8px;
     }
     #viewer {
       width: 100%;
@@ -240,7 +247,7 @@
 <body>
   <header>
     <div class="controls-group">
-      <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу">←</a>
+      <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
       <select id="toc" aria-label="Оглавление">
         <option>Загрузка оглавления...</option>
       </select>
@@ -250,9 +257,9 @@
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
       <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
       <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
-      <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая">☀️</button>
-      <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран">⛶</button>
-      <a id="download-link" href="#" download class="btn" title="Скачать EPUB">⬇ EPUB</a>
+      <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая"><i class="icon" data-lucide="sun" aria-hidden="true"></i></button>
+      <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
+      <a id="download-link" href="#" download class="btn icon-label" title="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i>EPUB</a>
     </div>
   </header>
 
@@ -260,18 +267,22 @@
     <div id="status">Загрузка книги...</div>
     <div id="viewer"></div>
     <div id="book-image-lightbox" role="dialog" aria-modal="true" aria-label="Просмотр изображения" hidden>
-      <button type="button" id="book-image-close" aria-label="Закрыть изображение">×</button>
+      <button type="button" id="book-image-close" aria-label="Закрыть изображение"><i class="icon" data-lucide="x" aria-hidden="true"></i></button>
       <img id="book-image-large" alt="">
     </div>
-    <button type="button" id="fullscreen-exit" aria-label="Выйти из полноэкранного режима">Выйти из полноэкранного режима</button>
+    <button type="button" id="fullscreen-exit" class="icon-label" aria-label="Выйти из полноэкранного режима"><i class="icon" data-lucide="minimize" aria-hidden="true"></i>Выйти из полноэкранного режима</button>
   </main>
 
   <footer>
-    <button type="button" id="prev">← Назад</button>
-    <button type="button" id="next">Вперед →</button>
+    <button type="button" id="prev" class="icon-label"><i class="icon" data-lucide="chevron-left" aria-hidden="true"></i>Назад</button>
+    <button type="button" id="next" class="icon-label">Вперед<i class="icon" data-lucide="chevron-right" aria-hidden="true"></i></button>
   </footer>
 
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
   <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
+
     const BOOK_DIRECTORY = "Zero/books/";
     const DEFAULT_BOOK = BOOK_DIRECTORY + "Нулевой. Хуже чем Зло.epub";
 
@@ -540,17 +551,26 @@
     }
 
     const themes = [
-      { name: "светлая", value: "light", icon: "☀️" },
-      { name: "сепия", value: "sepia", icon: "📜" },
-      { name: "тёмная", value: "dark", icon: "🌙" }
+      { name: "светлая", value: "light", icon: "sun" },
+      { name: "сепия", value: "sepia", icon: "scroll-text" },
+      { name: "тёмная", value: "dark", icon: "moon" }
     ];
     let activeThemeIndex = 0;
     const themeToggle = document.getElementById("theme-toggle");
+    function setButtonIcon(button, iconName) {
+      const icon = document.createElement("i");
+      icon.className = "icon";
+      icon.dataset.lucide = iconName;
+      icon.setAttribute("aria-hidden", "true");
+      button.replaceChildren(icon);
+      if (window.lucide) lucide.createIcons({ root: button });
+    }
+
     themeToggle.addEventListener("click", () => {
       activeThemeIndex = (activeThemeIndex + 1) % themes.length;
       const theme = themes[activeThemeIndex];
       setTheme(theme.value);
-      themeToggle.textContent = theme.icon;
+      setButtonIcon(themeToggle, theme.icon);
       themeToggle.title = "Тема: " + theme.name;
       themeToggle.setAttribute("aria-label", "Тема: " + theme.name);
     });
@@ -566,6 +586,7 @@
       const isFullscreen = getFullscreenElement() === viewerContainer ||
         document.body.classList.contains("reader-fullscreen");
       const label = isFullscreen ? "Выйти из полноэкранного режима" : "На весь экран";
+      setButtonIcon(fullscreenToggle, isFullscreen ? "minimize" : "maximize");
       fullscreenToggle.title = label;
       fullscreenToggle.setAttribute("aria-label", label);
     }

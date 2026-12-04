@@ -43,12 +43,20 @@
       font-size: clamp(32px, 7vw, 56px);
     }
     a.back {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
       padding: 10px 14px;
       border: 1px solid rgba(255, 255, 255, 0.4);
       border-radius: 8px;
       color: #ffffff;
       text-decoration: none;
       background: rgba(20, 20, 20, 0.72);
+    }
+    .icon {
+      width: 18px;
+      height: 18px;
+      flex: 0 0 auto;
     }
     #status {
       min-height: 24px;
@@ -95,7 +103,7 @@
   <main>
     <header>
       <h1>Проект Нулевой</h1>
-      <a class="back" href="index.html">На главную</a>
+      <a class="back" href="index.html"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i>На главную</a>
     </header>
     <p id="status">Обновление каталога...</p>
     <section id="catalog" aria-label="Каталог книг"></section>
@@ -165,6 +173,11 @@
     }
 
     loadCatalog();
+  </script>
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
   </script>
 </body>
 </html>
