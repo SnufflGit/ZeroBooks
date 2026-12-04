@@ -464,16 +464,6 @@
       loadFolder(folderSelector.value);
     }
 
-    async function loadFallbackCatalog() {
-      const response = await fetch("assets/images/catalog.json", { cache: "no-store" });
-      if (!response.ok) throw new Error("Fallback catalog unavailable");
-      const catalog = await response.json();
-      const files = Array.isArray(catalog.files) ? catalog.files : [];
-      buildCatalog(files);
-      status.hidden = true;
-      status.textContent = "";
-    }
-
     async function loadMedia() {
       status.hidden = false;
       status.textContent = "Сканирование папки медиа...";
@@ -494,14 +484,15 @@
           .map((item) => item.path);
         buildCatalog(repositoryPaths);
       } catch (error) {
-        console.error(error);
-        try {
-          await loadFallbackCatalog();
-        } catch (fallbackError) {
-          status.hidden = false;
-          status.textContent = "Не удалось обновить список медиа";
-          console.error(fallbackError);
+        console.error("Не удалось обновить список медиа", error);
+        allMedia = [];
+        mediaByFolder = new Map();
+        while (folderSelector.options.length > 1) {
+          folderSelector.remove(1);
         }
+        folderSelector.value = "";
+        renderGallery([]);
+        status.textContent = "Не удалось обновить список медиа";
       }
     }
 
