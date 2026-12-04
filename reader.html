@@ -505,10 +505,17 @@
     rendition.themes.register("sepia", { body: { color: "#433422", background: "#fbf5e6" } });
     rendition.themes.register("dark", { body: { color: "#e0e0e0", background: "#1e1e1e" } });
 
+    const themeTextColors = {
+      light: "#1a1a1a",
+      sepia: "#433422",
+      dark: "#e0e0e0"
+    };
+
     function setTheme(theme) {
       document.body.classList.remove("dark", "sepia");
       if (theme !== "light") document.body.classList.add(theme);
       rendition.themes.select(theme);
+      rendition.themes.override("color", themeTextColors[theme]);
     }
 
     const themes = [
