@@ -73,6 +73,11 @@
       white-space: nowrap;
     }
     select { max-width: 220px; }
+    #toc {
+      max-width: 176px;
+      padding: 4px 8px;
+      font-size: 12px;
+    }
     button:hover, a.btn:hover { opacity: 0.85; }
     #viewer-container {
       flex: 1;
@@ -83,8 +88,8 @@
       padding: 10px;
     }
     #viewer {
-      width: 80%;
-      max-width: 720px;
+      width: 100%;
+      max-width: 900px;
       height: 100%;
       overflow: hidden;
       border-radius: 8px;
@@ -103,8 +108,8 @@
     #viewer-container:fullscreen #viewer,
     #viewer-container:-webkit-full-screen #viewer,
     body.reader-fullscreen #viewer {
-      width: 80%;
-      max-width: 720px;
+      width: 100%;
+      max-width: none;
       height: 100%;
       border-radius: 0;
     }
