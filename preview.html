@@ -382,9 +382,15 @@
 
           const thumbnail = document.createElement("img");
           thumbnail.className = "thumbnail";
-          thumbnail.src = src;
+          thumbnail.src = toThumbnailUrl(src);
           thumbnail.dataset.source = src;
           thumbnail.tabIndex = 0;
+          thumbnail.onerror = () => {
+            if (thumbnail.src !== src) {
+              thumbnail.onerror = null;
+              thumbnail.src = src;
+            }
+          };
 
           const relativePath = getRelativeImagePath(src);
           const fileName = relativePath.split("/").pop();
@@ -424,6 +430,12 @@
     function toRawUrl(repositoryPath) {
       return "https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/" +
         encodePath(repositoryPath);
+    }
+
+    function toThumbnailUrl(src) {
+      const relativePath = getRelativeImagePath(src);
+      if (!/\.(?:png|jpe?g|gif|webp|bmp)$/i.test(relativePath)) return src;
+      return "assets/thumbnails/" + encodePath(relativePath + ".webp");
     }
 
     function buildCatalog(repositoryPaths) {
