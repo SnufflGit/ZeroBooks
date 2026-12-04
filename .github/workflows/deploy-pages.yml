@@ -39,13 +39,16 @@ jobs:
       - name: Generate book catalogue
         run: python scripts/generate_book_catalog.py
 
+      - name: Generate OPDS catalogue
+        run: python scripts/generate_opds_catalog.py
+
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
 
       - name: Prepare site files
         run: |
           mkdir _site
-          cp 404.html CNAME index.html preview.html project.html reader.html _site/
+          cp 404.html CNAME index.html opds.xml preview.html project.html reader.html _site/
           cp -a assets Zero _site/
 
       - name: Upload Pages artifact

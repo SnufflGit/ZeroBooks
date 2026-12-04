@@ -1,0 +1,67 @@
+<?xml version='1.0' encoding='utf-8'?>
+<feed xmlns="http://www.w3.org/2005/Atom" xmlns:dc="http://purl.org/dc/elements/1.1/">
+  <id>https://book.snuffl.ru/opds.xml</id>
+  <title>Книги проекта «Нулевой»</title>
+  <updated>2026-12-04T17:05:20Z</updated>
+  <link rel="self" href="opds.xml" type="application/atom+xml;profile=opds-catalog;kind=acquisition" />
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/1.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B8%D0%BD%20%D0%B4%D0%B5%D0%BD%D1%8C.epub</id>
+    <title>Нулевой. Татьянин день</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/1.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A2%D0%B0%D1%82%D1%8C%D1%8F%D0%BD%D0%B8%D0%BD%20%D0%B4%D0%B5%D0%BD%D1%8C.epub" type="application/epub+zip" title="Нулевой. Татьянин день" />
+  </entry>
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/2.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A1%D0%BF%D0%BB%D0%BE%D1%88%D0%BD%D0%BE%D0%B5%20%D0%97%D0%BB%D0%BE.epub</id>
+    <title>Нулевой. Сплошное Зло</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/2.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A1%D0%BF%D0%BB%D0%BE%D1%88%D0%BD%D0%BE%D0%B5%20%D0%97%D0%BB%D0%BE.epub" type="application/epub+zip" title="Нулевой. Сплошное Зло" />
+  </entry>
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/3.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A5%D1%83%D0%B6%D0%B5%20%D1%87%D0%B5%D0%BC%20%D0%97%D0%BB%D0%BE.epub</id>
+    <title>Нулевой. Хуже чем Зло</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/3.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%A5%D1%83%D0%B6%D0%B5%20%D1%87%D0%B5%D0%BC%20%D0%97%D0%BB%D0%BE.epub" type="application/epub+zip" title="Нулевой. Хуже чем Зло" />
+  </entry>
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/49.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%9A%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D1%8C%20%D0%BD%D0%B5%D0%9C%D0%B0%D0%B9%D1%8F.epub</id>
+    <title>Нулевой. Календарь неМайя</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/49.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%9A%D0%B0%D0%BB%D0%B5%D0%BD%D0%B4%D0%B0%D1%80%D1%8C%20%D0%BD%D0%B5%D0%9C%D0%B0%D0%B9%D1%8F.epub" type="application/epub+zip" title="Нулевой. Календарь неМайя" />
+  </entry>
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/50.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%92%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD.epub</id>
+    <title>Нулевой. Восточный Туркестан</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/50.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%92%D0%BE%D1%81%D1%82%D0%BE%D1%87%D0%BD%D1%8B%D0%B9%20%D0%A2%D1%83%D1%80%D0%BA%D0%B5%D1%81%D1%82%D0%B0%D0%BD.epub" type="application/epub+zip" title="Нулевой. Восточный Туркестан" />
+  </entry>
+  <entry>
+    <id>https://book.snuffl.ru/Zero/books/51.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%AD%D0%BA%D1%81%D0%BA%D1%83%D1%80%D1%81%D0%B8%D1%8F.epub</id>
+    <title>Нулевой. Экскурсия</title>
+    <updated>2026-12-04T17:05:20Z</updated>
+    <author>
+      <name>Шмель</name>
+    </author>
+    <dc:language>en-US</dc:language>
+    <link rel="http://opds-spec.org/acquisition" href="/Zero/books/51.%20%D0%9D%D1%83%D0%BB%D0%B5%D0%B2%D0%BE%D0%B9.%20%D0%AD%D0%BA%D1%81%D0%BA%D1%83%D1%80%D1%81%D0%B8%D1%8F.epub" type="application/epub+zip" title="Нулевой. Экскурсия" />
+  </entry>
+</feed>
