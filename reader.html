@@ -158,7 +158,7 @@
     <div class="controls-group">
       <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-      <span id="reading-progress" aria-live="polite">Прочитано: рассчитывается…</span>
+      <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
       <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая">☀️</button>
       <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран">⛶</button>
       <a id="download-link" href="#" download class="btn" title="Скачать EPUB">⬇ EPUB</a>
@@ -225,12 +225,12 @@
       if (!locationsReady) return;
       const percentage = book.locations.percentageFromCfi(cfi);
       if (!Number.isFinite(percentage)) {
-        readingProgress.textContent = "Прочитано: недоступно";
+        readingProgress.textContent = "—%";
         return;
       }
 
       const percent = Math.max(0, Math.min(100, Math.round(percentage * 100)));
-      readingProgress.textContent = "Прочитано: " + percent + "%";
+      readingProgress.textContent = percent + "%";
     }
 
     book.ready
@@ -243,7 +243,7 @@
         }
       })
       .catch((error) => {
-        readingProgress.textContent = "Прогресс недоступен";
+        readingProgress.textContent = "—%";
         console.error("Не удалось рассчитать прогресс книги", error);
       });
 
