@@ -369,6 +369,7 @@
           thumbnail.className = "thumbnail";
           thumbnail.src = src;
           thumbnail.dataset.source = src;
+          thumbnail.tabIndex = 0;
 
           const relativePath = getRelativeImagePath(src);
           const fileName = relativePath.split("/").pop();
@@ -381,6 +382,12 @@
 
           thumbnail.loading = firstThumbnail ? "lazy" : "eager";
           thumbnail.addEventListener("click", () => openImage(src, thumbnail));
+          thumbnail.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" || event.key === " ") {
+              event.preventDefault();
+              openImage(src, thumbnail);
+            }
+          });
           item.append(thumbnail, caption);
           section.appendChild(item);
 
@@ -467,6 +474,15 @@
       } else {
         renderGallery(mediaByFolder.get(folderPath) || []);
       }
+
+      window.requestAnimationFrame(() => {
+        const firstThumbnail = gallery.querySelector(".thumbnail");
+        if (firstThumbnail) {
+          gallery.scrollTo({ left: 0, behavior: "smooth" });
+          openImage(firstThumbnail.dataset.source, firstThumbnail);
+          firstThumbnail.focus({ preventScroll: true });
+        }
+      });
     }
 
     function navigateImage(direction) {
