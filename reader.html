@@ -48,6 +48,13 @@
       border-bottom: 1px solid var(--border);
     }
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .controls-group a.back-to-catalog {
+      min-width: 42px;
+      font-size: 24px;
+      font-weight: 900;
+      line-height: 1;
+      text-align: center;
+    }
     #reading-progress {
       padding: 6px 4px;
       color: var(--text);
@@ -143,7 +150,7 @@
 <body>
   <header>
     <div class="controls-group">
-      <a id="back-link" href="project.html" class="btn" title="Вернуться к каталогу">← К каталогу</a>
+      <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу">←</a>
       <select id="toc" aria-label="Оглавление">
         <option>Загрузка оглавления...</option>
       </select>
