@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Музыка — Проект Нулевой</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --panel: #1c1c1c;
+      --text: #ffffff;
+      --border: #3a3a3a;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, a.btn {
+      min-width: 40px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #292929;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    button:hover, a.btn:hover { background: #383838; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    main {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: minmax(130px, 30vh) minmax(0, 1fr);
+    }
+    #playlist {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow: auto;
+      padding: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .track-item {
+      width: 190px;
+      flex: 0 0 190px;
+    }
+    .track-select {
+      width: 100%;
+      min-height: 92px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #292929;
+      color: var(--text);
+      cursor: pointer;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .track-select:hover, .track-select:focus-visible {
+      background: #383838;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .track-select.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .music-symbol {
+      flex: 0 0 auto;
+      color: #dddddd;
+      font-size: 28px;
+      line-height: 1;
+    }
+    .track-title {
+      font-size: 13px;
+      line-height: 1.35;
+      overflow-wrap: anywhere;
+    }
+    #player-container {
+      min-width: 0;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 18px;
+      padding: 24px;
+      background: radial-gradient(ellipse at center, #202020 0, #080808 75%);
+    }
+    #current-track {
+      max-width: 760px;
+      margin: 0;
+      font-size: clamp(20px, 4vw, 32px);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+    #audio-player {
+      width: min(760px, 100%);
+    }
+    #status {
+      margin: 0;
+      color: #bbbbbb;
+      text-align: center;
+    }
+    #status[hidden], #audio-player[hidden] { display: none; }
+    @media (max-width: 700px) {
+      header h1 { display: none; }
+      main { grid-template-rows: minmax(112px, 24vh) minmax(0, 1fr); }
+      #playlist { gap: 8px; }
+      .track-item { width: 160px; flex-basis: 160px; }
+      .track-select { min-height: 78px; padding: 10px; }
+      header { padding: 10px; }
+      .controls { gap: 6px; }
+      button, a.btn { padding: 8px; }
+      #player-container { padding: 18px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Музыка проекта Нулевой</h1>
+    <div class="controls">
+      <a id="back-link" class="btn" href="project.html" title="К проекту Нулевой" aria-label="К проекту Нулевой"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
+      <button type="button" id="refresh-tracks" title="Обновить список музыки" aria-label="Обновить список музыки"><i class="icon" data-lucide="refresh-cw" aria-hidden="true"></i></button>
+      <button type="button" id="previous-track" title="Предыдущий трек" aria-label="Предыдущий трек" disabled><i class="icon" data-lucide="chevron-left" aria-hidden="true"></i></button>
+      <button type="button" id="next-track" title="Следующий трек" aria-label="Следующий трек" disabled><i class="icon" data-lucide="chevron-right" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <nav id="playlist" aria-label="Список музыки"></nav>
+    <section id="player-container" aria-label="Прослушивание музыки">
+      <h2 id="current-track"></h2>
+      <p id="status" role="status" aria-live="polite">Загрузка списка музыки…</p>
+      <audio id="audio-player" controls preload="metadata" hidden></audio>
+    </section>
+  </main>
+
+  <script>
+    const MUSIC_DIRECTORY = "Zero/Music/";
+    const AUDIO_EXTENSIONS = /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i;
+    const playlist = document.getElementById("playlist");
+    const player = document.getElementById("audio-player");
+    const currentTrack = document.getElementById("current-track");
+    const status = document.getElementById("status");
+    const previousButton = document.getElementById("previous-track");
+    const nextButton = document.getElementById("next-track");
+    const backLink = document.getElementById("back-link");
+    let tracks = [];
+    let selectedIndex = -1;
+
+    const back = new URLSearchParams(window.location.search).get("back");
+    backLink.href = back === "index.html" ? back : "project.html";
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function isSafeAudioPath(path) {
+      return typeof path === "string" &&
+        path.startsWith(MUSIC_DIRECTORY) &&
+        !path.includes("..") &&
+        !path.includes("\\") &&
+        AUDIO_EXTENSIONS.test(path);
+    }
+
+    function titleFromPath(path) {
+      return path.split("/").pop().replace(/\.[^/.]+$/, "");
+    }
+
+    function selectTrack(index) {
+      if (index < 0 || index >= tracks.length) return;
+
+      selectedIndex = index;
+      playlist.querySelectorAll(".track-select").forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === index);
+        button.setAttribute("aria-pressed", String(buttonIndex === index));
+      });
+      previousButton.disabled = index === 0;
+      nextButton.disabled = index === tracks.length - 1;
+      player.pause();
+      currentTrack.textContent = titleFromPath(tracks[index]);
+      status.hidden = false;
+      status.textContent = "Загрузка аудио…";
+      player.hidden = false;
+      player.src = encodePath(tracks[index]);
+      player.load();
+    }
+
+    function renderPlaylist() {
+      playlist.replaceChildren();
+      selectedIndex = -1;
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      player.hidden = true;
+      currentTrack.textContent = "";
+      previousButton.disabled = true;
+      nextButton.disabled = true;
+
+      if (tracks.length === 0) {
+        status.hidden = false;
+        status.textContent = "Аудиозаписи не найдены";
+        return;
+      }
+
+      tracks.forEach((path, index) => {
+        const item = document.createElement("div");
+        item.className = "track-item";
+
+        const button = document.createElement("button");
+        button.className = "track-select";
+        button.type = "button";
+        button.setAttribute("aria-label", "Выбрать трек: " + titleFromPath(path));
+        button.setAttribute("aria-pressed", "false");
+
+        const symbol = document.createElement("span");
+        symbol.className = "music-symbol";
+        symbol.setAttribute("aria-hidden", "true");
+        symbol.textContent = "♫";
+
+        const title = document.createElement("span");
+        title.className = "track-title";
+        title.textContent = titleFromPath(path);
+        button.append(symbol, title);
+        button.addEventListener("click", () => selectTrack(index));
+        item.appendChild(button);
+        playlist.appendChild(item);
+      });
+
+      selectTrack(0);
+    }
+
+    async function loadTracks() {
+      status.hidden = false;
+      status.textContent = "Обновление списка музыки…";
+      try {
+        const response = await fetch(MUSIC_DIRECTORY + "catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Music catalogue unavailable");
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.files)) {
+          throw new Error("Invalid music catalogue");
+        }
+
+        tracks = data.files
+          .filter(isSafeAudioPath)
+          .sort((a, b) => a.localeCompare(b, "ru"));
+        renderPlaylist();
+      } catch (error) {
+        console.error("Не удалось загрузить список музыки", error);
+        tracks = [];
+        renderPlaylist();
+        status.hidden = false;
+        status.textContent = "Не удалось загрузить список музыки";
+      }
+    }
+
+    player.addEventListener("loadedmetadata", () => {
+      status.hidden = true;
+    });
+    player.addEventListener("error", () => {
+      status.hidden = false;
+      status.textContent = "Не удалось загрузить или воспроизвести эту аудиозапись.";
+    });
+    previousButton.addEventListener("click", () => selectTrack(selectedIndex - 1));
+    nextButton.addEventListener("click", () => selectTrack(selectedIndex + 1));
+    document.getElementById("refresh-tracks").addEventListener("click", loadTracks);
+
+    loadTracks();
+  </script>
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
+  </script>
+</body>
+</html>

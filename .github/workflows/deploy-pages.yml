@@ -36,6 +36,9 @@ jobs:
       - name: Generate video catalogue
         run: python scripts/generate_video_catalog.py
 
+      - name: Generate music catalogue
+        run: python scripts/generate_music_catalog.py
+
       - name: Generate video posters
         run: python scripts/generate_video_posters.py
 
@@ -54,7 +57,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir _site
-          cp 404.html CNAME index.html opds.xml preview.html project.html reader.html video-preview.html _site/
+          cp 404.html CNAME index.html music-preview.html opds.xml preview.html project.html reader.html video-preview.html _site/
           cp -a assets Zero _site/
 
       - name: Upload Pages artifact
