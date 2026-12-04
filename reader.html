@@ -84,6 +84,41 @@
       background: var(--card);
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
+    #viewer-container:fullscreen,
+    body.reader-fullscreen #viewer-container {
+      width: 100vw;
+      height: 100vh;
+      height: 100dvh;
+      padding: 0;
+      background: var(--bg);
+    }
+    #viewer-container:fullscreen #viewer,
+    body.reader-fullscreen #viewer {
+      width: 100%;
+      max-width: none;
+      height: 100%;
+      border-radius: 0;
+    }
+    #fullscreen-exit {
+      position: absolute;
+      z-index: 4;
+      right: 16px;
+      bottom: 16px;
+      display: none;
+    }
+    #viewer-container:fullscreen #fullscreen-exit,
+    body.reader-fullscreen #fullscreen-exit {
+      display: block;
+    }
+    body.reader-fullscreen #viewer-container {
+      position: fixed;
+      inset: 0;
+      z-index: 1000;
+    }
+    body.reader-fullscreen header,
+    body.reader-fullscreen footer {
+      display: none;
+    }
     footer {
       display: flex;
       justify-content: center;
@@ -118,6 +153,7 @@
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
       <span id="reading-progress" aria-live="polite">Прочитано: рассчитывается…</span>
       <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая">☀️</button>
+      <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран">⛶</button>
       <a id="download-link" href="#" download class="btn" title="Скачать EPUB">⬇ EPUB</a>
     </div>
   </header>
@@ -125,6 +161,7 @@
   <main id="viewer-container">
     <div id="status">Загрузка книги...</div>
     <div id="viewer"></div>
+    <button type="button" id="fullscreen-exit" aria-label="Выйти из полноэкранного режима">Выйти из полноэкранного режима</button>
   </main>
 
   <footer>
@@ -342,6 +379,46 @@
       themeToggle.title = "Тема: " + theme.name;
       themeToggle.setAttribute("aria-label", "Тема: " + theme.name);
     });
+
+    const viewerContainer = document.getElementById("viewer-container");
+    const fullscreenToggle = document.getElementById("fullscreen-toggle");
+
+    function updateFullscreenButton() {
+      const isFullscreen = document.fullscreenElement === viewerContainer ||
+        document.body.classList.contains("reader-fullscreen");
+      const label = isFullscreen ? "Выйти из полноэкранного режима" : "На весь экран";
+      fullscreenToggle.title = label;
+      fullscreenToggle.setAttribute("aria-label", label);
+    }
+
+    async function toggleFullscreen() {
+      if (document.body.classList.contains("reader-fullscreen")) {
+        document.body.classList.remove("reader-fullscreen");
+      } else if (document.fullscreenElement === viewerContainer) {
+        await document.exitFullscreen();
+      } else if (typeof viewerContainer.requestFullscreen === "function") {
+        try {
+          await viewerContainer.requestFullscreen();
+        } catch (error) {
+          console.error("Не удалось включить системный полноэкранный режим", error);
+          document.body.classList.add("reader-fullscreen");
+          const status = document.getElementById("status");
+          status.textContent = "Системный полноэкранный режим недоступен; включён режим без панели.";
+          status.style.display = "block";
+          window.setTimeout(() => {
+            status.style.display = "none";
+          }, 3000);
+        }
+      } else {
+        document.body.classList.add("reader-fullscreen");
+      }
+
+      updateFullscreenButton();
+    }
+
+    fullscreenToggle.addEventListener("click", toggleFullscreen);
+    document.getElementById("fullscreen-exit").addEventListener("click", toggleFullscreen);
+    document.addEventListener("fullscreenchange", updateFullscreenButton);
 
     document.getElementById("prev").onclick = () => rendition.prev();
     document.getElementById("next").onclick = () => rendition.next();
