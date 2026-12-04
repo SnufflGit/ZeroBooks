@@ -92,6 +92,7 @@
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
     #viewer-container:fullscreen,
+    #viewer-container:-webkit-full-screen,
     body.reader-fullscreen #viewer-container {
       width: 100vw;
       height: 100vh;
@@ -100,6 +101,7 @@
       background: var(--bg);
     }
     #viewer-container:fullscreen #viewer,
+    #viewer-container:-webkit-full-screen #viewer,
     body.reader-fullscreen #viewer {
       width: 100%;
       max-width: none;
@@ -107,13 +109,16 @@
       border-radius: 0;
     }
     #fullscreen-exit {
-      position: absolute;
-      z-index: 4;
+      position: fixed;
+      z-index: 2147483647;
       right: 16px;
-      bottom: 16px;
+      bottom: calc(16px + env(safe-area-inset-bottom));
       display: none;
+      min-height: 44px;
+      background: var(--card);
     }
     #viewer-container:fullscreen #fullscreen-exit,
+    #viewer-container:-webkit-full-screen #fullscreen-exit,
     body.reader-fullscreen #fullscreen-exit {
       display: block;
     }
@@ -367,7 +372,8 @@
     rendition.themes.register("dark", { body: { color: "#e0e0e0", background: "#1e1e1e" } });
 
     function setTheme(theme) {
-      document.body.className = theme === "light" ? "" : theme;
+      document.body.classList.remove("dark", "sepia");
+      if (theme !== "light") document.body.classList.add(theme);
       rendition.themes.select(theme);
     }
 
@@ -390,8 +396,12 @@
     const viewerContainer = document.getElementById("viewer-container");
     const fullscreenToggle = document.getElementById("fullscreen-toggle");
 
+    function getFullscreenElement() {
+      return document.fullscreenElement || document.webkitFullscreenElement || null;
+    }
+
     function updateFullscreenButton() {
-      const isFullscreen = document.fullscreenElement === viewerContainer ||
+      const isFullscreen = getFullscreenElement() === viewerContainer ||
         document.body.classList.contains("reader-fullscreen");
       const label = isFullscreen ? "Выйти из полноэкранного режима" : "На весь экран";
       fullscreenToggle.title = label;
@@ -401,23 +411,33 @@
     async function toggleFullscreen() {
       if (document.body.classList.contains("reader-fullscreen")) {
         document.body.classList.remove("reader-fullscreen");
-      } else if (document.fullscreenElement === viewerContainer) {
-        await document.exitFullscreen();
-      } else if (typeof viewerContainer.requestFullscreen === "function") {
+      } else if (getFullscreenElement() === viewerContainer) {
         try {
-          await viewerContainer.requestFullscreen();
+          const exitFullscreen = document.exitFullscreen || document.webkitExitFullscreen;
+          if (!exitFullscreen) throw new Error("Fullscreen exit API is unavailable");
+          await exitFullscreen.call(document);
         } catch (error) {
-          console.error("Не удалось включить системный полноэкранный режим", error);
-          document.body.classList.add("reader-fullscreen");
+          console.error("Не удалось выйти из системного полноэкранного режима", error);
           const status = document.getElementById("status");
-          status.textContent = "Системный полноэкранный режим недоступен; включён режим без панели.";
+          status.textContent = "Не удалось выйти из полноэкранного режима";
           status.style.display = "block";
           window.setTimeout(() => {
             status.style.display = "none";
           }, 3000);
         }
       } else {
-        document.body.classList.add("reader-fullscreen");
+        const requestFullscreen = viewerContainer.requestFullscreen ||
+          viewerContainer.webkitRequestFullscreen;
+        if (requestFullscreen) {
+          try {
+            await requestFullscreen.call(viewerContainer);
+          } catch (error) {
+            console.error("Не удалось включить системный полноэкранный режим", error);
+            document.body.classList.add("reader-fullscreen");
+          }
+        } else {
+          document.body.classList.add("reader-fullscreen");
+        }
       }
 
       updateFullscreenButton();
@@ -426,6 +446,7 @@
     fullscreenToggle.addEventListener("click", toggleFullscreen);
     document.getElementById("fullscreen-exit").addEventListener("click", toggleFullscreen);
     document.addEventListener("fullscreenchange", updateFullscreenButton);
+    document.addEventListener("webkitfullscreenchange", updateFullscreenButton);
 
     document.getElementById("prev").onclick = () => rendition.prev();
     document.getElementById("next").onclick = () => rendition.next();
