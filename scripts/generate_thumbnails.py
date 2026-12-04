@@ -4,15 +4,17 @@ from PIL import Image, ImageOps
 
 
 ROOT = Path(__file__).resolve().parents[1]
-SOURCE_DIR = ROOT / "assets" / "images"
-OUTPUT_DIR = ROOT / "assets" / "thumbnails"
+IMAGE_ROOTS = (
+    (ROOT / "assets" / "images", ROOT / "assets" / "thumbnails"),
+    (ROOT / "Zero" / "images", ROOT / "Zero" / "thumbnails"),
+)
 SUPPORTED_EXTENSIONS = {".bmp", ".gif", ".jpeg", ".jpg", ".png", ".webp"}
 THUMBNAIL_SIZE = (480, 360)
 
 
-def output_path_for(source_path):
-    relative_path = source_path.relative_to(SOURCE_DIR)
-    return OUTPUT_DIR / relative_path.parent / f"{relative_path.name}.webp"
+def output_path_for(source_path, source_dir, output_dir):
+    relative_path = source_path.relative_to(source_dir)
+    return output_dir / relative_path.parent / f"{relative_path.name}.webp"
 
 
 def generate_thumbnail(source_path, target_path):
@@ -26,18 +28,18 @@ def generate_thumbnail(source_path, target_path):
         image.save(target_path, "WEBP", quality=82, method=6)
 
 
-def remove_stale_thumbnails(expected_paths):
-    if not OUTPUT_DIR.exists():
+def remove_stale_thumbnails(output_dir, expected_paths):
+    if not output_dir.exists():
         return 0
 
     removed = 0
-    for path in OUTPUT_DIR.rglob("*.webp"):
+    for path in output_dir.rglob("*.webp"):
         if path not in expected_paths:
             path.unlink()
             removed += 1
 
     directories = sorted(
-        (path for path in OUTPUT_DIR.rglob("*") if path.is_dir()),
+        (path for path in output_dir.rglob("*") if path.is_dir()),
         key=lambda path: len(path.parts),
         reverse=True,
     )
@@ -49,23 +51,27 @@ def remove_stale_thumbnails(expected_paths):
 
 
 def main():
-    if not SOURCE_DIR.is_dir():
-        raise FileNotFoundError(f"Image source directory not found: {SOURCE_DIR}")
+    for source_dir, output_dir in IMAGE_ROOTS:
+        if not source_dir.is_dir():
+            raise FileNotFoundError(f"Image source directory not found: {source_dir}")
 
-    source_paths = sorted(
-        path
-        for path in SOURCE_DIR.rglob("*")
-        if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS
-    )
-    expected_paths = set()
+        source_paths = sorted(
+            path
+            for path in source_dir.rglob("*")
+            if path.is_file() and path.suffix.lower() in SUPPORTED_EXTENSIONS
+        )
+        expected_paths = set()
 
-    for source_path in source_paths:
-        target_path = output_path_for(source_path)
-        generate_thumbnail(source_path, target_path)
-        expected_paths.add(target_path)
+        for source_path in source_paths:
+            target_path = output_path_for(source_path, source_dir, output_dir)
+            generate_thumbnail(source_path, target_path)
+            expected_paths.add(target_path)
 
-    removed = remove_stale_thumbnails(expected_paths)
-    print(f"Generated {len(expected_paths)} thumbnails; removed {removed} stale thumbnails.")
+        removed = remove_stale_thumbnails(output_dir, expected_paths)
+        print(
+            f"{source_dir.relative_to(ROOT)}: generated {len(expected_paths)} thumbnails; "
+            f"removed {removed} stale thumbnails."
+        )
 
 
 if __name__ == "__main__":

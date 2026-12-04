@@ -252,6 +252,16 @@
     const backLink = document.getElementById("back-link");
     const folderSelector = document.getElementById("folder-selector");
     const urlParams = new URLSearchParams(window.location.search);
+    const imageRoot = urlParams.get("root") === "Zero/images"
+      ? "Zero/images/"
+      : "assets/images/";
+    const thumbnailRoot = imageRoot === "Zero/images/"
+      ? "Zero/thumbnails/"
+      : "assets/thumbnails/";
+    if (imageRoot === "Zero/images/") {
+      document.title = "Иллюстрации проекта Нулевой";
+      document.querySelector("header h1").textContent = "Иллюстрации проекта Нулевой";
+    }
     backLink.href = urlParams.get("back") || "index.html";
     let mediaByFolder = new Map();
     let allMedia = [];
@@ -329,14 +339,14 @@
 
     function isSafeImagePath(path) {
       return typeof path === "string" &&
-        path.startsWith("assets/images/") &&
+        path.startsWith(imageRoot) &&
         !path.includes("..") &&
         !path.includes("\\");
     }
 
     function getRelativeImagePath(src) {
       const repositoryPath = decodeURIComponent(src);
-      return repositoryPath.slice("assets/images/".length);
+      return repositoryPath.slice(imageRoot.length);
     }
 
     function renderGallery(images) {
@@ -430,7 +440,7 @@
     function toThumbnailUrl(src) {
       const relativePath = getRelativeImagePath(src);
       if (!/\.(?:png|jpe?g|gif|webp|bmp)$/i.test(relativePath)) return src;
-      return "assets/thumbnails/" + encodePath(relativePath + ".webp");
+      return thumbnailRoot + encodePath(relativePath + ".webp");
     }
 
     function buildCatalog(repositoryPaths) {
@@ -477,7 +487,7 @@
       gallery.innerHTML = "";
 
       try {
-        const response = await fetch("assets/images/catalog.json", { cache: "no-store" });
+        const response = await fetch(imageRoot + "catalog.json", { cache: "no-store" });
         if (!response.ok) throw new Error("Image catalogue unavailable");
 
         const data = await response.json();
@@ -487,7 +497,7 @@
 
         const repositoryPaths = data.files
           .filter((path) => typeof path === "string")
-          .filter((path) => path.startsWith("assets/images/") && mediaExtensions.test(path));
+          .filter((path) => path.startsWith(imageRoot) && mediaExtensions.test(path));
         buildCatalog(repositoryPaths);
       } catch (error) {
         console.error("Не удалось обновить список медиа", error);
