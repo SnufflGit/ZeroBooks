@@ -475,17 +475,6 @@
     });
 
     const storageKey = "epub-loc-" + bookFile;
-    const savedLocation = localStorage.getItem(storageKey);
-
-    rendition.display(savedLocation || undefined)
-      .then(() => {
-        document.getElementById("status").style.display = "none";
-      })
-      .catch((error) => {
-        document.getElementById("status").textContent = "Не удалось загрузить файл: " + bookFile;
-        console.error(error);
-      });
-
     rendition.on("relocated", (location) => {
       localStorage.setItem(storageKey, location.start.cfi);
       updateReadingProgress(location.start.cfi);
@@ -504,13 +493,36 @@
       select.innerHTML = "";
 
       nav.toc.forEach((chapter) => {
+        const label = typeof chapter.label === "string" ? chapter.label.trim() : "";
+        if (!label) return;
+
+        const section = book.spine.get(chapter.href);
+        if (/^(?:cover|обложка)$/i.test(label) && section) {
+          section.linear = false;
+        }
+        if (section && !section.linear) return;
+
         const option = document.createElement("option");
-        option.textContent = chapter.label.trim();
+        option.textContent = label;
         option.value = chapter.href;
         select.appendChild(option);
       });
 
       select.onchange = () => rendition.display(select.value);
+
+      const savedLocation = localStorage.getItem(storageKey);
+      const savedSection = savedLocation ? book.spine.get(savedLocation) : null;
+      const startLocation = savedSection && !savedSection.linear ? undefined : savedLocation;
+      if (savedLocation && !startLocation) {
+        localStorage.removeItem(storageKey);
+      }
+
+      return rendition.display(startLocation || undefined);
+    }).then(() => {
+      document.getElementById("status").style.display = "none";
+    }).catch((error) => {
+      document.getElementById("status").textContent = "Не удалось загрузить файл: " + bookFile;
+      console.error(error);
     });
 
     let fontSize = 100;
