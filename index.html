@@ -47,7 +47,25 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
-    a {
+    .opds-info {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      color: rgba(255, 255, 255, 0.82);
+      line-height: 1.6;
+    }
+    .opds-info h2 {
+      margin: 0 0 8px;
+      font-size: 18px;
+    }
+    .opds-info p {
+      margin: 6px 0;
+    }
+    .opds-url {
+      color: #ffffff;
+      overflow-wrap: anywhere;
+    }
+    nav a {
       display: flex;
       align-items: center;
       justify-content: center;
@@ -66,10 +84,19 @@
       height: 20px;
       flex: 0 0 auto;
     }
-    a:hover, a:focus-visible {
+    nav a:hover, nav a:focus-visible {
       background: rgba(255, 255, 255, 0.22);
       outline: 2px solid #ffffff;
       outline-offset: 3px;
+    }
+    .opds-url {
+      display: inline;
+      padding: 0;
+      border: 0;
+      background: none;
+      font-size: inherit;
+      font-weight: 600;
+      text-decoration: underline;
     }
     @media (max-width: 520px) {
       nav { grid-template-columns: 1fr; }
@@ -89,6 +116,13 @@
       <a href="preview.html"><i class="icon" data-lucide="images" aria-hidden="true"></i>Нейрослоп</a>
       <a href="project.html"><i class="icon" data-lucide="book-open" aria-hidden="true"></i>Проект Нулевой</a>
     </nav>
+    <section class="opds-info" aria-labelledby="opds-heading">
+      <h2 id="opds-heading">Подключение книжной ленты</h2>
+      <p>В приложении для чтения добавьте OPDS-каталог по адресу:</p>
+      <p><a class="opds-url" href="https://book.snuffl.ru/opds.xml">https://book.snuffl.ru/opds.xml</a></p>
+      <p>Формат ленты: OPDS (Atom/XML). Авторизация не требуется; книги доступны в формате EPUB.</p>
+      <p>Лента обновляется автоматически при публикации изменений на сайте.</p>
+    </section>
   </main>
   <script src="https://unpkg.com/lucide@1.87.0"></script>
   <script>
