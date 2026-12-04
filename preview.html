@@ -411,6 +411,54 @@
         encodePath(repositoryPath);
     }
 
+    function buildCatalog(repositoryPaths) {
+      allMedia = repositoryPaths
+        .filter((path) => mediaExtensions.test(path))
+        .map((path) => toRawUrl(path))
+        .sort((a, b) => getRelativeImagePath(a).localeCompare(getRelativeImagePath(b), "ru"));
+
+      mediaByFolder = new Map();
+      allMedia.forEach((path) => {
+        const relativePath = getRelativeImagePath(path);
+        const slashIndex = relativePath.lastIndexOf("/");
+        const folderPath = slashIndex >= 0
+          ? relativePath.slice(0, slashIndex)
+          : "Корневая папка";
+        if (!mediaByFolder.has(folderPath)) mediaByFolder.set(folderPath, []);
+        mediaByFolder.get(folderPath).push(path);
+      });
+
+      while (folderSelector.options.length > 1) {
+        folderSelector.remove(1);
+      }
+
+      Array.from(mediaByFolder.keys())
+        .filter((folderPath) => folderPath !== "" && folderPath !== "Корневая папка")
+        .sort((a, b) => a.localeCompare(b, "ru"))
+        .forEach((folderPath) => {
+          const option = document.createElement("option");
+          option.value = folderPath;
+          option.textContent = folderPath;
+          folderSelector.appendChild(option);
+        });
+
+      const requestedFolder = urlParams.get("folder") || "";
+      folderSelector.value = mediaByFolder.has(requestedFolder)
+        ? requestedFolder
+        : "";
+      loadFolder(folderSelector.value);
+    }
+
+    async function loadFallbackCatalog() {
+      const response = await fetch("assets/images/catalog.json", { cache: "no-store" });
+      if (!response.ok) throw new Error("Fallback catalog unavailable");
+      const catalog = await response.json();
+      const files = Array.isArray(catalog.files) ? catalog.files : [];
+      buildCatalog(files);
+      status.hidden = true;
+      status.textContent = "";
+    }
+
     async function loadMedia() {
       status.hidden = false;
       status.textContent = "Сканирование папки медиа...";
@@ -425,46 +473,20 @@
 
         const tree = await response.json();
         const files = Array.isArray(tree.tree) ? tree.tree : [];
-        allMedia = files
+        const repositoryPaths = files
           .filter((item) => item.type === "blob" && mediaExtensions.test(item.path))
           .filter((item) => item.path.startsWith("assets/images/"))
-          .map((item) => toRawUrl(item.path))
-          .sort((a, b) => getRelativeImagePath(a).localeCompare(getRelativeImagePath(b), "ru"));
-
-        mediaByFolder = new Map();
-        allMedia.forEach((path) => {
-          const relativePath = getRelativeImagePath(path);
-          const slashIndex = relativePath.lastIndexOf("/");
-          const folderPath = slashIndex >= 0
-            ? relativePath.slice(0, slashIndex)
-            : "Корневая папка";
-          if (!mediaByFolder.has(folderPath)) mediaByFolder.set(folderPath, []);
-          mediaByFolder.get(folderPath).push(path);
-        });
-
-        while (folderSelector.options.length > 1) {
-          folderSelector.remove(1);
-        }
-
-        Array.from(mediaByFolder.keys())
-          .filter((folderPath) => folderPath !== "")
-          .sort((a, b) => a.localeCompare(b, "ru"))
-          .forEach((folderPath) => {
-            const option = document.createElement("option");
-            option.value = folderPath;
-            option.textContent = folderPath;
-            folderSelector.appendChild(option);
-          });
-
-        const requestedFolder = urlParams.get("folder") || "";
-        folderSelector.value = mediaByFolder.has(requestedFolder)
-          ? requestedFolder
-          : "";
-        loadFolder(folderSelector.value);
+          .map((item) => item.path);
+        buildCatalog(repositoryPaths);
       } catch (error) {
-        status.hidden = false;
-        status.textContent = "Не удалось обновить список медиа";
         console.error(error);
+        try {
+          await loadFallbackCatalog();
+        } catch (fallbackError) {
+          status.hidden = false;
+          status.textContent = "Не удалось обновить список медиа";
+          console.error(fallbackError);
+        }
       }
     }
 
