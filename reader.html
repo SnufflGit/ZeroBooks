@@ -48,6 +48,12 @@
       border-bottom: 1px solid var(--border);
     }
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    #reading-progress {
+      padding: 6px 4px;
+      color: var(--text);
+      font-size: 14px;
+      white-space: nowrap;
+    }
     select, button, a.btn {
       padding: 6px 10px;
       border: 1px solid var(--border);
@@ -110,7 +116,7 @@
     <div class="controls-group">
       <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-      <a href="preview.html" class="btn" title="Открыть предпросмотр изображений">🖼 Превью</a>
+      <span id="reading-progress" aria-live="polite">Прочитано: рассчитывается…</span>
       <button type="button" onclick="setTheme('light')" title="Светлая тема">☀️</button>
       <button type="button" onclick="setTheme('sepia')" title="Сепия">📜</button>
       <button type="button" onclick="setTheme('dark')" title="Ночная тема">🌙</button>
@@ -170,6 +176,34 @@
       height: "100%",
       spread: "none"
     });
+    const readingProgress = document.getElementById("reading-progress");
+    let locationsReady = false;
+
+    function updateReadingProgress(cfi) {
+      if (!locationsReady) return;
+      const percentage = book.locations.percentageFromCfi(cfi);
+      if (!Number.isFinite(percentage)) {
+        readingProgress.textContent = "Прочитано: недоступно";
+        return;
+      }
+
+      const percent = Math.max(0, Math.min(100, Math.round(percentage * 100)));
+      readingProgress.textContent = "Прочитано: " + percent + "%";
+    }
+
+    book.ready
+      .then(() => book.locations.generate(1000))
+      .then(() => {
+        locationsReady = true;
+        const location = rendition.currentLocation();
+        if (location && location.start && location.start.cfi) {
+          updateReadingProgress(location.start.cfi);
+        }
+      })
+      .catch((error) => {
+        readingProgress.textContent = "Прогресс недоступен";
+        console.error("Не удалось рассчитать прогресс книги", error);
+      });
 
     const swipeDocuments = new WeakSet();
     rendition.on("rendered", (_section, view) => {
@@ -255,6 +289,7 @@
 
     rendition.on("relocated", (location) => {
       localStorage.setItem(storageKey, location.start.cfi);
+      updateReadingProgress(location.start.cfi);
       const select = document.getElementById("toc");
       for (let i = 0; i < select.options.length; i++) {
         const chapterHref = select.options[i].value.split("#")[0];
