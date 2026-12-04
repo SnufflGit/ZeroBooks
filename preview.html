@@ -199,6 +199,8 @@
       <span id="zoom-value">100%</span>
       <button type="button" id="zoom-in" title="Увеличить">+</button>
       <button type="button" id="zoom-reset" title="Сбросить масштаб">Сброс</button>
+      <button type="button" id="previous-image" title="Предыдущее изображение">← Изображение</button>
+      <button type="button" id="next-image" title="Следующее изображение">Изображение →</button>
       <button type="button" id="fullscreen" title="Полноэкранный режим">⛶</button>
     </div>
   </header>
@@ -232,6 +234,7 @@
     let startOffsetX = 0;
     let startOffsetY = 0;
     let dragMoved = false;
+    let currentImageSrc = "";
     let baseWidth = 0;
     let baseHeight = 0;
 
@@ -259,6 +262,7 @@
     }
 
     function openImage(src, thumbnail) {
+      currentImageSrc = src;
       document.querySelectorAll(".thumbnail").forEach((item) => {
         item.classList.remove("active");
       });
@@ -349,6 +353,7 @@
           const thumbnail = document.createElement("img");
           thumbnail.className = "thumbnail";
           thumbnail.src = src;
+          thumbnail.dataset.source = src;
 
           const relativePath = getRelativeImagePath(src);
           const fileName = relativePath.split("/").pop();
@@ -449,6 +454,25 @@
       }
     }
 
+    function navigateImage(direction) {
+      const folderPath = folderSelector.value;
+      const images = folderPath === ""
+        ? allMedia
+        : (mediaByFolder.get(folderPath) || []);
+      if (images.length === 0) return;
+
+      let index = images.indexOf(currentImageSrc);
+      if (index < 0) index = 0;
+      index = (index + direction + images.length) % images.length;
+
+      const targetSrc = images[index];
+      const thumbnail = Array.from(document.querySelectorAll(".thumbnail"))
+        .find((item) => item.dataset.source === targetSrc);
+
+      if (thumbnail) openImage(targetSrc, thumbnail);
+      thumbnail?.scrollIntoView({ block: "nearest", inline: "nearest" });
+    }
+
     folderSelector.addEventListener("change", () => {
       const nextUrl = new URL(window.location.href);
       if (folderSelector.value) {
@@ -461,6 +485,8 @@
     });
 
     document.getElementById("refresh-media").addEventListener("click", loadMedia);
+    document.getElementById("previous-image").addEventListener("click", () => navigateImage(-1));
+    document.getElementById("next-image").addEventListener("click", () => navigateImage(1));
 
     loadMedia();
 
@@ -528,6 +554,8 @@
     });
 
     document.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft") navigateImage(-1);
+      if (event.key === "ArrowRight") navigateImage(1);
       if (event.key === "+" || event.key === "=") setScale(scale * 1.25);
       if (event.key === "-") setScale(scale / 1.25);
       if (event.key === "0") resetView();
