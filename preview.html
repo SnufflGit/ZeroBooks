@@ -145,6 +145,7 @@
       <select id="folder-selector" aria-label="Папка изображений">
         <option value="">Все изображения</option>
       </select>
+      <button type="button" id="refresh-media" title="Обновить список медиа">↻</button>
       <button type="button" id="zoom-out" title="Уменьшить">−</button>
       <span id="zoom-value">100%</span>
       <button type="button" id="zoom-in" title="Увеличить">+</button>
@@ -171,7 +172,8 @@
     const folderSelector = document.getElementById("folder-selector");
     const urlParams = new URLSearchParams(window.location.search);
     backLink.href = urlParams.get("back") || "index.html";
-    let folderManifest = null;
+    let mediaByFolder = new Map();
+    let allMedia = [];
 
     let scale = 1;
     let offsetX = 0;
@@ -268,52 +270,72 @@
       });
     }
 
-    async function loadManifest() {
+    const mediaExtensions = /\.(?:png|jpe?g|gif|webp|avif|bmp|svg)$/i;
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    async function loadMedia() {
+      status.hidden = false;
+      status.textContent = "Сканирование папки медиа...";
+      gallery.innerHTML = "";
+
       try {
-        const response = await fetch("assets/images/manifest.json");
-        if (!response.ok) throw new Error("Manifest unavailable");
+        const response = await fetch(
+          "https://api.github.com/repos/SnufflGit/ZeroBooks/git/trees/main?recursive=1",
+          { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } }
+        );
+        if (!response.ok) throw new Error("GitHub API unavailable");
 
-        folderManifest = await response.json();
-        const folders = Array.isArray(folderManifest.folders)
-          ? folderManifest.folders
-          : [];
+        const tree = await response.json();
+        const files = Array.isArray(tree.tree) ? tree.tree : [];
+        allMedia = files
+          .filter((item) => item.type === "blob" && mediaExtensions.test(item.path))
+          .filter((item) => item.path.startsWith("assets/images/"))
+          .map((item) => encodePath(item.path))
+          .sort((a, b) => decodeURIComponent(a).localeCompare(decodeURIComponent(b), "ru"));
 
-        folders.forEach((folder) => {
-          if (!folder || typeof folder.name !== "string") return;
-          const option = document.createElement("option");
-          option.value = folder.path || "";
-          option.textContent = folder.name;
-          folderSelector.appendChild(option);
+        mediaByFolder = new Map();
+        allMedia.forEach((path) => {
+          const relativePath = decodeURIComponent(path).slice("assets/images/".length);
+          const slashIndex = relativePath.lastIndexOf("/");
+          const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "";
+          if (!mediaByFolder.has(folderPath)) mediaByFolder.set(folderPath, []);
+          mediaByFolder.get(folderPath).push(path);
         });
 
+        while (folderSelector.options.length > 1) {
+          folderSelector.remove(1);
+        }
+
+        Array.from(mediaByFolder.keys())
+          .filter((folderPath) => folderPath !== "")
+          .sort((a, b) => a.localeCompare(b, "ru"))
+          .forEach((folderPath) => {
+            const option = document.createElement("option");
+            option.value = folderPath;
+            option.textContent = folderPath;
+            folderSelector.appendChild(option);
+          });
+
         const requestedFolder = urlParams.get("folder") || "";
-        const selectedFolder = folders.find((folder) =>
-          folder.path === requestedFolder
-        );
-        folderSelector.value = selectedFolder ? requestedFolder : "";
+        folderSelector.value = mediaByFolder.has(requestedFolder)
+          ? requestedFolder
+          : "";
         loadFolder(folderSelector.value);
       } catch (error) {
-        renderGallery([
-          "assets/images/1.png",
-          "assets/images/2.png",
-          "assets/images/3.png"
-        ]);
+        status.hidden = false;
+        status.textContent = "Не удалось обновить список медиа";
+        console.error(error);
       }
     }
 
     function loadFolder(folderPath) {
-      if (!folderManifest) return;
-      const folder = folderManifest.folders.find((item) =>
-        (item.path || "") === folderPath
-      );
-
-      if (folder && Array.isArray(folder.images)) {
-        renderGallery(folder.images);
+      if (folderPath === "") {
+        renderGallery(allMedia);
       } else {
-        const rootImages = Array.isArray(folderManifest.images)
-          ? folderManifest.images
-          : [];
-        renderGallery(rootImages);
+        renderGallery(mediaByFolder.get(folderPath) || []);
       }
     }
 
@@ -328,7 +350,9 @@
       loadFolder(folderSelector.value);
     });
 
-    loadManifest();
+    document.getElementById("refresh-media").addEventListener("click", loadMedia);
+
+    loadMedia();
 
     document.getElementById("zoom-in").addEventListener("click", () => setScale(scale * 1.25));
     document.getElementById("zoom-out").addEventListener("click", () => setScale(scale / 1.25));
