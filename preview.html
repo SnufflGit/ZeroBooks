@@ -72,16 +72,40 @@
       background: var(--panel);
       border-right: 1px solid var(--border);
     }
+    .media-item {
+      width: 100%;
+      margin-bottom: 12px;
+    }
     .thumbnail {
       width: 100%;
       display: block;
-      margin-bottom: 10px;
       border: 2px solid transparent;
       border-radius: 8px;
       background: #292929;
       cursor: pointer;
       object-fit: cover;
       aspect-ratio: 4 / 3;
+    }
+    .media-caption {
+      margin-top: 5px;
+      overflow: hidden;
+      color: #dddddd;
+      font-size: 12px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    .folder-section { margin-bottom: 16px; }
+    .folder-label {
+      margin: 0 0 8px;
+      padding-bottom: 6px;
+      border-bottom: 1px solid var(--border);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .folder-empty {
+      color: #999999;
+      font-size: 12px;
     }
     .thumbnail.active {
       border-color: var(--accent);
@@ -132,6 +156,24 @@
         height: 96px;
         flex: 0 0 auto;
         margin: 0;
+      }
+      .media-item {
+        width: 150px;
+        flex: 0 0 auto;
+        margin: 0 8px 0 0;
+      }
+      .folder-section {
+        display: flex;
+        flex: 0 0 auto;
+        align-items: flex-start;
+        margin: 0;
+      }
+      .folder-label {
+        width: 110px;
+        flex: 0 0 auto;
+        align-self: flex-start;
+        margin: 0 8px 0 0;
+        border: 0;
       }
       header h1 { display: none; }
     }
@@ -257,17 +299,55 @@
         : "В этой папке нет изображений";
 
       const safeImages = images.filter(isSafeImagePath);
-      safeImages.forEach((src, index) => {
-        const thumbnail = document.createElement("img");
-        thumbnail.className = "thumbnail";
-        thumbnail.src = src;
-        thumbnail.alt = "Изображение " + (index + 1);
-        thumbnail.loading = index === 0 ? "eager" : "lazy";
-        thumbnail.addEventListener("click", () => openImage(src, thumbnail));
-        gallery.appendChild(thumbnail);
+      const groupedImages = new Map();
 
-        if (index === 0) openImage(src, thumbnail);
+      safeImages.forEach((src) => {
+        const relativePath = decodeURIComponent(src).slice("assets/images/".length);
+        const slashIndex = relativePath.lastIndexOf("/");
+        const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
+        if (!groupedImages.has(folderPath)) groupedImages.set(folderPath, []);
+        groupedImages.get(folderPath).push(src);
       });
+
+      let firstThumbnail = null;
+      groupedImages.forEach((folderImages, folderPath) => {
+        const section = document.createElement("section");
+        section.className = "folder-section";
+
+        const label = document.createElement("h2");
+        label.className = "folder-label";
+        label.textContent = folderPath;
+        section.appendChild(label);
+
+        folderImages.forEach((src) => {
+          const item = document.createElement("div");
+          item.className = "media-item";
+
+          const thumbnail = document.createElement("img");
+          thumbnail.className = "thumbnail";
+          thumbnail.src = src;
+
+          const relativePath = decodeURIComponent(src).slice("assets/images/".length);
+          const fileName = relativePath.split("/").pop();
+          const captionText = fileName.replace(/\.[^/.]+$/, "");
+          thumbnail.alt = captionText;
+
+          const caption = document.createElement("div");
+          caption.className = "media-caption";
+          caption.textContent = captionText;
+
+          thumbnail.loading = firstThumbnail ? "lazy" : "eager";
+          thumbnail.addEventListener("click", () => openImage(src, thumbnail));
+          item.append(thumbnail, caption);
+          section.appendChild(item);
+
+          if (!firstThumbnail) firstThumbnail = thumbnail;
+        });
+
+        gallery.appendChild(section);
+      });
+
+      if (firstThumbnail) openImage(firstThumbnail.src, firstThumbnail);
     }
 
     const mediaExtensions = /\.(?:png|jpe?g|gif|webp|avif|bmp|svg)$/i;
