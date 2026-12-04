@@ -132,6 +132,15 @@
     const DEFAULT_BOOK = "books/Нулевой. Хуже чем Зло.epub";
 
     const urlParams = new URLSearchParams(window.location.search);
+    const isReaderRequest = urlParams.has("book") || urlParams.get("reader") === "1";
+
+    if (
+      window.location.hostname === "book.snuffl.ru" &&
+      !isReaderRequest
+    ) {
+      window.location.replace(SITE_URL);
+    }
+
     document.getElementById("back-link").href = urlParams.get("back") || SITE_URL;
 
     let bookFile = urlParams.get("book") || DEFAULT_BOOK;
