@@ -248,7 +248,7 @@
     <div class="controls-group">
       <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-      <button type="button" id="spread-toggle" title="Показать две страницы" aria-label="Показать две страницы">▯▯</button>
+      <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
       <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
       <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая">☀️</button>
       <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран">⛶</button>
@@ -515,10 +515,11 @@
       document.getElementById("viewer").classList.toggle("two-page-view", twoPageView);
       rendition.spread(twoPageView ? "always" : "none");
 
-      const label = twoPageView ? "Показать одну страницу" : "Показать две страницы";
-      spreadToggle.textContent = twoPageView ? "▯" : "▯▯";
+      const label = twoPageView ? "Режим: две страницы" : "Режим: одна страница";
+      spreadToggle.textContent = twoPageView ? "2 стр." : "1 стр.";
       spreadToggle.title = label;
       spreadToggle.setAttribute("aria-label", label);
+      spreadToggle.setAttribute("aria-pressed", String(twoPageView));
     });
 
     rendition.themes.register("light", { body: { color: "#1a1a1a", background: "#ffffff" } });
