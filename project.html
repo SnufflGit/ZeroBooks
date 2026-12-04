@@ -113,10 +113,6 @@
     const catalog = document.getElementById("catalog");
     const status = document.getElementById("status");
     const bookDirectory = "Zero/books/";
-    const localFallback = [
-      { path: "Zero/books/Нулевой. Хуже чем Зло.epub" },
-      { path: "Zero/books/Нулевой. Сплошное Зло.epub" }
-    ];
 
     function titleFromFile(fileName) {
       return fileName.split("/").pop().replace(/\.epub$/i, "");
@@ -167,8 +163,9 @@
 
         renderBooks(files);
       } catch (error) {
-        renderBooks(localFallback);
-        status.textContent = "Каталог обновлен из локального списка";
+        console.error("Не удалось обновить каталог книг", error);
+        catalog.replaceChildren();
+        status.textContent = "Не удалось обновить каталог книг";
       }
     }
 
