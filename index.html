@@ -8,10 +8,16 @@
     * { box-sizing: border-box; }
     body {
       min-height: 100vh;
+      min-height: 100svh;
       margin: 0;
       display: grid;
       place-items: center;
-      background: #111111 url("assets/images/Обложка.jpeg") center / cover no-repeat;
+      background-color: #111111;
+      background-image: url("assets/images/Обложка.jpeg");
+      background-position: center center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      background-attachment: fixed;
       color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
@@ -60,6 +66,9 @@
     }
     @media (max-width: 520px) {
       nav { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 700px) {
+      body { background-attachment: scroll; }
     }
   </style>
 </head>
