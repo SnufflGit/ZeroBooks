@@ -129,19 +129,22 @@
 
   <script>
     const SITE_URL = "https://teach-junior-ewe.tilda.ws/";
-    const DEFAULT_BOOK = "Нулевой. Хуже чем Зло.epub";
+    const DEFAULT_BOOK = "books/Нулевой. Хуже чем Зло.epub";
 
     const urlParams = new URLSearchParams(window.location.search);
     document.getElementById("back-link").href = urlParams.get("back") || SITE_URL;
 
     let bookFile = urlParams.get("book") || DEFAULT_BOOK;
+    if (!bookFile.startsWith("books/") && !bookFile.includes("/") && urlParams.get("book")) {
+      bookFile = "books/" + bookFile;
+    }
     if (!bookFile.toLowerCase().endsWith(".epub")) {
       bookFile += ".epub";
     }
 
-    if (/^(?:https?:)?\/\//i.test(bookFile)) {
-      document.getElementById("status").textContent = "Ошибка: разрешены только локальные файлы книг.";
-      throw new Error("External EPUB URLs are blocked");
+    if (/^(?:https?:)?\/\//i.test(bookFile) || bookFile.includes("..") || bookFile.includes("\\")) {
+      document.getElementById("status").textContent = "Ошибка: указан недопустимый путь к книге.";
+      throw new Error("Invalid local EPUB path");
     }
 
     if (typeof ePub !== "function") {
