@@ -165,6 +165,37 @@
       padding: 20px;
       text-align: center;
     }
+    @media (max-width: 700px) {
+      header {
+        flex-wrap: nowrap;
+        justify-content: flex-start;
+        gap: 4px;
+        padding: 4px 6px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      header::-webkit-scrollbar { display: none; }
+      .controls-group {
+        flex: 0 0 auto;
+        flex-wrap: nowrap;
+        gap: 3px;
+      }
+      header .controls-group > button,
+      header .controls-group > a.btn,
+      header .controls-group > select {
+        height: 28px;
+        min-height: 28px;
+        padding: 3px 5px;
+        font-size: 11px;
+        line-height: 20px;
+      }
+      #toc { width: 100px; max-width: 100px; }
+      .controls-group a.back-to-catalog { min-width: 28px; }
+      #reading-progress {
+        padding: 3px 2px;
+        font-size: 11px;
+      }
+    }
   </style>
 </head>
 <body>
