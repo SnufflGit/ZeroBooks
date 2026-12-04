@@ -110,7 +110,7 @@
       color: #cccccc;
       font-size: 13px;
     }
-    .images-link {
+    .images-link, .videos-link {
       display: inline-flex;
       align-items: center;
       gap: 8px;
@@ -122,7 +122,8 @@
       color: #ffffff;
       text-decoration: none;
     }
-    .images-link:hover, .images-link:focus-visible {
+    .images-link:hover, .images-link:focus-visible,
+    .videos-link:hover, .videos-link:focus-visible {
       background: rgba(50, 50, 50, 0.92);
       outline: 2px solid #ffffff;
       outline-offset: 3px;
@@ -139,6 +140,9 @@
     <section id="catalog" aria-label="Каталог книг"></section>
     <a class="images-link" href="preview.html?root=Zero/images&amp;back=project.html">
       <i class="icon" data-lucide="images" aria-hidden="true"></i>Изображения к книгам
+    </a>
+    <a class="videos-link" href="video-preview.html?back=project.html">
+      <i class="icon" data-lucide="video" aria-hidden="true"></i>Видео
     </a>
   </main>
 

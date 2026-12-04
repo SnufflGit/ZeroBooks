@@ -33,6 +33,9 @@ jobs:
       - name: Generate image catalogue
         run: python scripts/generate_image_catalog.py
 
+      - name: Generate video catalogue
+        run: python scripts/generate_video_catalog.py
+
       - name: Extract book cover previews
         run: python scripts/extract_epub_covers.py
 
@@ -48,7 +51,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir _site
-          cp 404.html CNAME index.html opds.xml preview.html project.html reader.html _site/
+          cp 404.html CNAME index.html opds.xml preview.html project.html reader.html video-preview.html _site/
           cp -a assets Zero _site/
 
       - name: Upload Pages artifact

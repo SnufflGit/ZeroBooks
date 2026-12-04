@@ -1,0 +1,333 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Видео — Проект Нулевой</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --panel: #1c1c1c;
+      --text: #ffffff;
+      --border: #3a3a3a;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      min-height: 100svh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto minmax(0, 1fr);
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, a.btn {
+      min-width: 40px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #292929;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    button:hover, a.btn:hover { background: #383838; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    .icon {
+      width: 18px;
+      height: 18px;
+      vertical-align: middle;
+    }
+    main {
+      min-height: 0;
+      display: grid;
+      grid-template-rows: 170px minmax(0, 1fr);
+    }
+    #gallery {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow: auto;
+      padding: 12px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    .video-item {
+      width: 170px;
+      flex: 0 0 170px;
+      margin: 0;
+    }
+    .video-select {
+      width: 100%;
+      min-height: 96px;
+      display: grid;
+      place-items: center;
+      padding: 12px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #292929;
+      color: var(--text);
+      cursor: pointer;
+      overflow-wrap: anywhere;
+    }
+    .video-select:hover, .video-select:focus-visible {
+      background: #383838;
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
+    }
+    .video-select.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    .play-icon {
+      margin-bottom: 6px;
+      color: #dddddd;
+      font-size: 24px;
+      line-height: 1;
+    }
+    .video-title {
+      margin-top: 5px;
+      color: #dddddd;
+      font-size: 12px;
+      line-height: 1.25;
+      overflow-wrap: anywhere;
+    }
+    #player-container {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      background: #080808;
+    }
+    #video-player {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      background: #000000;
+    }
+    #status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      color: #bbbbbb;
+      text-align: center;
+      pointer-events: none;
+    }
+    #status[hidden], #video-player[hidden] { display: none; }
+    @media (max-width: 700px) {
+      header h1 { display: none; }
+      main { grid-template-rows: 140px minmax(0, 1fr); }
+      #gallery { gap: 8px; }
+      .video-item { width: 150px; flex-basis: 150px; }
+      .video-select { min-height: 82px; }
+      header { padding: 10px; }
+      .controls { gap: 6px; }
+      button, a.btn { padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Видео проекта Нулевой</h1>
+    <div class="controls">
+      <a id="back-link" class="btn" href="project.html" title="К проекту Нулевой" aria-label="К проекту Нулевой"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
+      <button type="button" id="refresh-videos" title="Обновить список видео" aria-label="Обновить список видео"><i class="icon" data-lucide="refresh-cw" aria-hidden="true"></i></button>
+      <button type="button" id="previous-video" title="Предыдущее видео" aria-label="Предыдущее видео" disabled><i class="icon" data-lucide="chevron-left" aria-hidden="true"></i></button>
+      <button type="button" id="next-video" title="Следующее видео" aria-label="Следующее видео" disabled><i class="icon" data-lucide="chevron-right" aria-hidden="true"></i></button>
+      <button type="button" id="fullscreen" title="Полноэкранный режим" aria-label="Полноэкранный режим" disabled><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="gallery" aria-label="Список видео"></aside>
+    <section id="player-container" aria-label="Просмотр видео">
+      <p id="status" role="status" aria-live="polite">Загрузка списка видео…</p>
+      <video id="video-player" controls playsinline preload="metadata" hidden></video>
+    </section>
+  </main>
+
+  <script>
+    const VIDEO_DIRECTORY = "Zero/Video/";
+    const VIDEO_EXTENSIONS = /\.(?:mp4|m4v|ogv|ogg|webm)$/i;
+    const gallery = document.getElementById("gallery");
+    const player = document.getElementById("video-player");
+    const status = document.getElementById("status");
+    const previousButton = document.getElementById("previous-video");
+    const nextButton = document.getElementById("next-video");
+    const fullscreenButton = document.getElementById("fullscreen");
+    const backLink = document.getElementById("back-link");
+    let videos = [];
+    let selectedIndex = -1;
+
+    const back = new URLSearchParams(window.location.search).get("back");
+    backLink.href = back === "index.html" ? back : "project.html";
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function isSafeVideoPath(path) {
+      return typeof path === "string" &&
+        path.startsWith(VIDEO_DIRECTORY) &&
+        !path.includes("..") &&
+        !path.includes("\\") &&
+        VIDEO_EXTENSIONS.test(path);
+    }
+
+    function titleFromPath(path) {
+      return path.split("/").pop().replace(/\.[^/.]+$/, "");
+    }
+
+    function selectVideo(index) {
+      if (index < 0 || index >= videos.length) return;
+
+      selectedIndex = index;
+      gallery.querySelectorAll(".video-select").forEach((button, buttonIndex) => {
+        button.classList.toggle("active", buttonIndex === index);
+        button.setAttribute("aria-pressed", String(buttonIndex === index));
+      });
+      previousButton.disabled = index === 0;
+      nextButton.disabled = index === videos.length - 1;
+      fullscreenButton.disabled = false;
+      player.pause();
+      player.hidden = false;
+      status.hidden = false;
+      status.textContent = "Загрузка видео…";
+      player.src = encodePath(videos[index]);
+      player.load();
+    }
+
+    function renderGallery() {
+      gallery.replaceChildren();
+      selectedIndex = -1;
+      player.pause();
+      player.removeAttribute("src");
+      player.load();
+      player.hidden = true;
+      previousButton.disabled = true;
+      nextButton.disabled = true;
+      fullscreenButton.disabled = true;
+
+      if (videos.length === 0) {
+        status.hidden = false;
+        status.textContent = "Видео не найдены";
+        return;
+      }
+
+      videos.forEach((path, index) => {
+        const item = document.createElement("div");
+        item.className = "video-item";
+
+        const button = document.createElement("button");
+        button.className = "video-select";
+        button.type = "button";
+        button.setAttribute("aria-label", "Выбрать видео: " + titleFromPath(path));
+        button.setAttribute("aria-pressed", "false");
+
+        const playIcon = document.createElement("span");
+        playIcon.className = "play-icon";
+        playIcon.setAttribute("aria-hidden", "true");
+        playIcon.textContent = "▶";
+
+        const title = document.createElement("span");
+        title.textContent = titleFromPath(path);
+        button.append(playIcon, title);
+        button.addEventListener("click", () => selectVideo(index));
+
+        const caption = document.createElement("div");
+        caption.className = "video-title";
+        caption.textContent = path.split("/").pop();
+        item.append(button, caption);
+        gallery.appendChild(item);
+      });
+
+      status.hidden = false;
+      status.textContent = "Выберите видео";
+      selectVideo(0);
+    }
+
+    async function loadVideos() {
+      status.hidden = false;
+      status.textContent = "Обновление списка видео…";
+      try {
+        const response = await fetch(VIDEO_DIRECTORY + "catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Video catalogue unavailable");
+
+        const data = await response.json();
+        if (!data || !Array.isArray(data.files)) {
+          throw new Error("Invalid video catalogue");
+        }
+
+        videos = data.files
+          .filter(isSafeVideoPath)
+          .sort((a, b) => a.localeCompare(b, "ru"));
+        renderGallery();
+      } catch (error) {
+        console.error("Не удалось загрузить список видео", error);
+        videos = [];
+        renderGallery();
+        status.hidden = false;
+        status.textContent = "Не удалось загрузить список видео";
+      }
+    }
+
+    player.addEventListener("loadedmetadata", () => {
+      status.hidden = true;
+    });
+    player.addEventListener("error", () => {
+      status.hidden = false;
+      status.textContent = "Не удалось загрузить или воспроизвести это видео.";
+    });
+    previousButton.addEventListener("click", () => selectVideo(selectedIndex - 1));
+    nextButton.addEventListener("click", () => selectVideo(selectedIndex + 1));
+    document.getElementById("refresh-videos").addEventListener("click", loadVideos);
+    fullscreenButton.addEventListener("click", async () => {
+      try {
+        if (document.fullscreenElement) {
+          await document.exitFullscreen();
+        } else {
+          await player.requestFullscreen();
+        }
+      } catch (error) {
+        console.error("Не удалось включить полноэкранный режим", error);
+        status.hidden = false;
+        status.textContent = "Полноэкранный режим недоступен.";
+      }
+    });
+
+    loadVideos();
+  </script>
+  <script src="https://unpkg.com/lucide@1.87.0"></script>
+  <script>
+    if (window.lucide) lucide.createIcons();
+    else console.error("Не удалось загрузить Lucide.");
+  </script>
+</body>
+</html>
