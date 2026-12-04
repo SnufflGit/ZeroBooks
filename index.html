@@ -3,240 +3,73 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Онлайн-читалка</title>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3/dist/epub.min.js"></script>
+  <title>ZeroBooks</title>
   <style>
-    :root {
-      --bg: #f4f4f6;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --border: #dcdce0;
-    }
-    body.dark {
-      --bg: #121212;
-      --card: #1e1e1e;
-      --text: #e0e0e0;
-      --border: #333333;
-    }
-    body.sepia {
-      --bg: #f4ecd8;
-      --card: #fbf5e6;
-      --text: #433422;
-      --border: #dfd3b8;
-    }
     * { box-sizing: border-box; }
     body {
+      min-height: 100vh;
       margin: 0;
-      height: 100vh;
-      overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      background: var(--bg);
-      color: var(--text);
+      display: grid;
+      place-items: center;
+      background: #111111 url("assets/images/Обложка.jpeg") center / cover no-repeat;
+      color: #ffffff;
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
-    header {
-      z-index: 10;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
-      padding: 10px 16px;
-      background: var(--card);
-      border-bottom: 1px solid var(--border);
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.48);
+      backdrop-filter: blur(2px);
     }
-    .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    select, button, a.btn {
-      padding: 6px 10px;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      background: var(--bg);
-      color: var(--text);
-      font-size: 14px;
-      cursor: pointer;
-      text-decoration: none;
-      white-space: nowrap;
-    }
-    select { max-width: 220px; }
-    button:hover, a.btn:hover { opacity: 0.85; }
-    #viewer-container {
-      flex: 1;
+    main {
       position: relative;
-      display: flex;
-      justify-content: center;
-      overflow: hidden;
-      padding: 10px;
-    }
-    #viewer {
-      width: 100%;
-      max-width: 900px;
-      height: 100%;
-      overflow: hidden;
-      border-radius: 8px;
-      background: var(--card);
-      box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
-    }
-    footer {
-      display: flex;
-      justify-content: center;
-      align-items: center;
-      gap: 20px;
-      padding: 10px 16px;
-      background: var(--card);
-      border-top: 1px solid var(--border);
-    }
-    #status {
-      position: absolute;
-      z-index: 2;
-      top: 50%;
-      left: 50%;
-      max-width: calc(100% - 40px);
-      transform: translate(-50%, -50%);
-      padding: 20px;
+      z-index: 1;
+      width: min(680px, calc(100% - 32px));
+      padding: 28px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 18px;
+      background: rgba(20, 20, 20, 0.78);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
       text-align: center;
+    }
+    h1 {
+      margin: 0 0 22px;
+      font-size: clamp(28px, 6vw, 52px);
+    }
+    nav {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    a {
+      display: block;
+      padding: 18px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 20px;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    a:hover, a:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+    @media (max-width: 520px) {
+      nav { grid-template-columns: 1fr; }
     }
   </style>
 </head>
 <body>
-  <header>
-    <div class="controls-group">
-      <a id="back-link" href="https://teach-junior-ewe.tilda.ws/" class="btn" title="Вернуться на сайт">← На сайт</a>
-      <select id="toc" aria-label="Оглавление">
-        <option>Загрузка оглавления...</option>
-      </select>
-    </div>
-    <div class="controls-group">
-      <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
-      <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-      <a href="preview.html" class="btn" title="Открыть предпросмотр изображений">🖼 Превью</a>
-      <button type="button" onclick="setTheme('light')" title="Светлая тема">☀️</button>
-      <button type="button" onclick="setTheme('sepia')" title="Сепия">📜</button>
-      <button type="button" onclick="setTheme('dark')" title="Ночная тема">🌙</button>
-      <a id="download-link" href="#" download class="btn" title="Скачать EPUB">⬇ EPUB</a>
-    </div>
-  </header>
-
-  <main id="viewer-container">
-    <div id="status">Загрузка книги...</div>
-    <div id="viewer"></div>
+  <main>
+    <h1>ZeroBooks</h1>
+    <nav aria-label="Разделы">
+      <a href="preview.html">Нейрослоп</a>
+      <a href="project.html">Проект Нулевой</a>
+    </nav>
   </main>
-
-  <footer>
-    <button type="button" id="prev">← Назад</button>
-    <button type="button" id="next">Вперед →</button>
-  </footer>
-
-  <script>
-    const SITE_URL = "https://teach-junior-ewe.tilda.ws/";
-    const DEFAULT_BOOK = "books/Нулевой. Хуже чем Зло.epub";
-
-    const urlParams = new URLSearchParams(window.location.search);
-    const isReaderRequest = urlParams.has("book") || urlParams.get("reader") === "1";
-
-    if (
-      window.location.hostname === "book.snuffl.ru" &&
-      !isReaderRequest
-    ) {
-      window.location.replace(SITE_URL);
-    }
-
-    document.getElementById("back-link").href = urlParams.get("back") || SITE_URL;
-
-    let bookFile = urlParams.get("book") || DEFAULT_BOOK;
-    if (!bookFile.startsWith("books/") && !bookFile.includes("/") && urlParams.get("book")) {
-      bookFile = "books/" + bookFile;
-    }
-    if (!bookFile.toLowerCase().endsWith(".epub")) {
-      bookFile += ".epub";
-    }
-
-    if (/^(?:https?:)?\/\//i.test(bookFile) || bookFile.includes("..") || bookFile.includes("\\")) {
-      document.getElementById("status").textContent = "Ошибка: указан недопустимый путь к книге.";
-      throw new Error("Invalid local EPUB path");
-    }
-
-    if (typeof ePub !== "function") {
-      document.getElementById("status").textContent = "Не удалось загрузить библиотеку EPUB.";
-      throw new Error("ePub is unavailable");
-    }
-
-    const encodedBookFile = encodeURI(bookFile);
-    const downloadLink = document.getElementById("download-link");
-    downloadLink.href = encodedBookFile;
-    downloadLink.download = bookFile;
-
-    const book = ePub(encodedBookFile);
-    const rendition = book.renderTo("viewer", {
-      width: "100%",
-      height: "100%",
-      spread: "none"
-    });
-
-    book.loaded.metadata.then((meta) => {
-      if (meta.title) document.title = meta.title;
-    });
-
-    const storageKey = "epub-loc-" + bookFile;
-    const savedLocation = localStorage.getItem(storageKey);
-
-    rendition.display(savedLocation || undefined)
-      .then(() => {
-        document.getElementById("status").style.display = "none";
-      })
-      .catch((error) => {
-        document.getElementById("status").textContent = "Не удалось загрузить файл: " + bookFile;
-        console.error(error);
-      });
-
-    rendition.on("relocated", (location) => {
-      localStorage.setItem(storageKey, location.start.cfi);
-      const select = document.getElementById("toc");
-      for (let i = 0; i < select.options.length; i++) {
-        const chapterHref = select.options[i].value.split("#")[0];
-        if (location.start.href.includes(chapterHref)) {
-          select.selectedIndex = i;
-          break;
-        }
-      }
-    });
-
-    book.loaded.navigation.then((nav) => {
-      const select = document.getElementById("toc");
-      select.innerHTML = "";
-
-      nav.toc.forEach((chapter) => {
-        const option = document.createElement("option");
-        option.textContent = chapter.label.trim();
-        option.value = chapter.href;
-        select.appendChild(option);
-      });
-
-      select.onchange = () => rendition.display(select.value);
-    });
-
-    let fontSize = 100;
-    function changeFont(delta) {
-      fontSize = Math.max(70, Math.min(200, fontSize + delta));
-      rendition.themes.fontSize(fontSize + "%");
-    }
-
-    rendition.themes.register("light", { body: { color: "#1a1a1a", background: "#ffffff" } });
-    rendition.themes.register("sepia", { body: { color: "#433422", background: "#fbf5e6" } });
-    rendition.themes.register("dark", { body: { color: "#e0e0e0", background: "#1e1e1e" } });
-
-    function setTheme(theme) {
-      document.body.className = theme === "light" ? "" : theme;
-      rendition.themes.select(theme);
-    }
-
-    document.getElementById("prev").onclick = () => rendition.prev();
-    document.getElementById("next").onclick = () => rendition.next();
-    document.addEventListener("keyup", (event) => {
-      if (event.key === "ArrowLeft") rendition.prev();
-      if (event.key === "ArrowRight") rendition.next();
-    });
-  </script>
 </body>
 </html>

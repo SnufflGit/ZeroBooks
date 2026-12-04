@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проект Нулевой</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      background: #151515 url("assets/images/Нулевой. Обложка.jpg") center top / cover fixed no-repeat;
+      color: #ffffff;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: rgba(8, 8, 8, 0.72);
+    }
+    main {
+      width: min(900px, calc(100% - 32px));
+      margin: 0 auto;
+      padding: 38px 0 60px;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0;
+      font-size: clamp(32px, 7vw, 56px);
+    }
+    a.back {
+      padding: 10px 14px;
+      border: 1px solid rgba(255, 255, 255, 0.4);
+      border-radius: 8px;
+      color: #ffffff;
+      text-decoration: none;
+      background: rgba(20, 20, 20, 0.72);
+    }
+    #status {
+      min-height: 24px;
+      margin: 0 0 14px;
+      color: #dddddd;
+    }
+    #catalog {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 14px;
+    }
+    .book {
+      display: block;
+      min-height: 120px;
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      border-radius: 12px;
+      background: rgba(20, 20, 20, 0.82);
+      color: #ffffff;
+      text-decoration: none;
+    }
+    .book:hover, .book:focus-visible {
+      background: rgba(50, 50, 50, 0.92);
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+    .book-name {
+      display: block;
+      margin-bottom: 8px;
+      font-size: 20px;
+      font-weight: 700;
+      overflow-wrap: anywhere;
+    }
+    .book-type {
+      color: #cccccc;
+      font-size: 13px;
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Проект Нулевой</h1>
+      <a class="back" href="index.html">На главную</a>
+    </header>
+    <p id="status">Обновление каталога...</p>
+    <section id="catalog" aria-label="Каталог книг"></section>
+  </main>
+
+  <script>
+    const catalog = document.getElementById("catalog");
+    const status = document.getElementById("status");
+    const localFallback = ["Нулевой. Хуже чем Зло.epub"];
+
+    function titleFromFile(fileName) {
+      return decodeURIComponent(fileName).replace(/\.epub$/i, "");
+    }
+
+    function encodePath(path) {
+      return path.split("/").map(encodeURIComponent).join("/");
+    }
+
+    function renderBooks(files) {
+      catalog.innerHTML = "";
+
+      if (files.length === 0) {
+        status.textContent = "Книги не найдены";
+        return;
+      }
+
+      status.textContent = "Найдено книг: " + files.length;
+      files.forEach((file) => {
+        const link = document.createElement("a");
+        link.className = "book";
+        link.href = "reader.html?book=" + encodeURIComponent(file.name);
+
+        const name = document.createElement("span");
+        name.className = "book-name";
+        name.textContent = titleFromFile(file.name);
+
+        const type = document.createElement("span");
+        type.className = "book-type";
+        type.textContent = "EPUB";
+
+        link.append(name, type);
+        catalog.appendChild(link);
+      });
+    }
+
+    async function loadCatalog() {
+      status.textContent = "Обновление каталога...";
+      try {
+        const response = await fetch(
+          "https://api.github.com/repos/SnufflGit/ZeroBooks/git/trees/main?recursive=1",
+          { cache: "no-store", headers: { "Accept": "application/vnd.github+json" } }
+        );
+        if (!response.ok) throw new Error("GitHub API unavailable");
+
+        const tree = await response.json();
+        const files = tree.tree
+          .filter((item) => item.type === "blob")
+          .filter((item) => item.path.startsWith("books/") && /\.epub$/i.test(item.path))
+          .map((item) => ({ name: item.path.slice("books/".length) }))
+          .sort((a, b) => titleFromFile(a.name).localeCompare(titleFromFile(b.name), "ru"));
+
+        renderBooks(files);
+      } catch (error) {
+        renderBooks(localFallback.map((name) => ({ name })));
+        status.textContent = "Каталог обновлен из локального списка";
+      }
+    }
+
+    loadCatalog();
+  </script>
+</body>
+</html>
