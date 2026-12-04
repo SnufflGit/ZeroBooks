@@ -206,14 +206,16 @@
       return path.split("/").pop().replace(/\.[^/.]+$/, "");
     }
 
-    function selectTrack(index) {
+    function selectTrack(index, moveFocus = false) {
       if (index < 0 || index >= tracks.length) return;
 
       selectedIndex = index;
-      playlist.querySelectorAll(".track-select").forEach((button, buttonIndex) => {
+      const buttons = playlist.querySelectorAll(".track-select");
+      buttons.forEach((button, buttonIndex) => {
         button.classList.toggle("active", buttonIndex === index);
         button.setAttribute("aria-pressed", String(buttonIndex === index));
       });
+      if (moveFocus) buttons[index].focus();
       previousButton.disabled = index === 0;
       nextButton.disabled = index === tracks.length - 1;
       player.pause();
@@ -266,7 +268,7 @@
         playlist.appendChild(item);
       });
 
-      selectTrack(0);
+      selectTrack(0, true);
     }
 
     async function loadTracks() {
@@ -303,6 +305,19 @@
     });
     previousButton.addEventListener("click", () => selectTrack(selectedIndex - 1));
     nextButton.addEventListener("click", () => selectTrack(selectedIndex + 1));
+    playlist.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const focusedButton = event.target.closest(".track-select");
+      if (!focusedButton) return;
+
+      const buttons = Array.from(playlist.querySelectorAll(".track-select"));
+      const focusedIndex = buttons.indexOf(focusedButton);
+      const nextIndex = focusedIndex + (event.key === "ArrowRight" ? 1 : -1);
+      if (nextIndex < 0 || nextIndex >= buttons.length) return;
+
+      event.preventDefault();
+      selectTrack(nextIndex, true);
+    });
     document.getElementById("refresh-tracks").addEventListener("click", loadTracks);
 
     loadTracks();

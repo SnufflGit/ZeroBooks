@@ -231,14 +231,16 @@
       return path.split("/").pop().replace(/\.[^/.]+$/, "");
     }
 
-    function selectVideo(index) {
+    function selectVideo(index, moveFocus = false) {
       if (index < 0 || index >= videos.length) return;
 
       selectedIndex = index;
-      gallery.querySelectorAll(".video-select").forEach((button, buttonIndex) => {
+      const buttons = gallery.querySelectorAll(".video-select");
+      buttons.forEach((button, buttonIndex) => {
         button.classList.toggle("active", buttonIndex === index);
         button.setAttribute("aria-pressed", String(buttonIndex === index));
       });
+      if (moveFocus) buttons[index].focus();
       previousButton.disabled = index === 0;
       nextButton.disabled = index === videos.length - 1;
       fullscreenButton.disabled = false;
@@ -308,7 +310,7 @@
 
       status.hidden = false;
       status.textContent = "Выберите видео";
-      selectVideo(0);
+      selectVideo(0, true);
     }
 
     async function loadVideos() {
@@ -345,6 +347,19 @@
     });
     previousButton.addEventListener("click", () => selectVideo(selectedIndex - 1));
     nextButton.addEventListener("click", () => selectVideo(selectedIndex + 1));
+    gallery.addEventListener("keydown", (event) => {
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const focusedButton = event.target.closest(".video-select");
+      if (!focusedButton) return;
+
+      const buttons = Array.from(gallery.querySelectorAll(".video-select"));
+      const focusedIndex = buttons.indexOf(focusedButton);
+      const nextIndex = focusedIndex + (event.key === "ArrowRight" ? 1 : -1);
+      if (nextIndex < 0 || nextIndex >= buttons.length) return;
+
+      event.preventDefault();
+      selectVideo(nextIndex, true);
+    });
     document.getElementById("refresh-videos").addEventListener("click", loadVideos);
     fullscreenButton.addEventListener("click", async () => {
       try {
