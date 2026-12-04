@@ -144,6 +144,7 @@
       background: var(--card);
       box-shadow: 0 2px 12px rgba(0, 0, 0, 0.08);
     }
+    #viewer.two-page-view { max-width: 1800px; }
     #viewer-container:fullscreen,
     #viewer-container:-webkit-full-screen,
     body.reader-fullscreen #viewer-container {
@@ -506,6 +507,7 @@
     const spreadToggle = document.getElementById("spread-toggle");
     spreadToggle.addEventListener("click", () => {
       twoPageView = !twoPageView;
+      document.getElementById("viewer").classList.toggle("two-page-view", twoPageView);
       rendition.spread(twoPageView ? "always" : "none");
 
       const label = twoPageView ? "Показать одну страницу" : "Показать две страницы";
