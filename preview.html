@@ -116,7 +116,7 @@
       min-width: 0;
       min-height: 0;
       overflow: hidden;
-      cursor: grab;
+      cursor: default;
       background:
         linear-gradient(45deg, #181818 25%, transparent 25%) 0 0 / 24px 24px,
         linear-gradient(45deg, transparent 75%, #181818 75%) 0 0 / 24px 24px,
@@ -127,12 +127,13 @@
     #preview-image {
       position: absolute;
       left: 50%;
-      top: 50%;
+      top: 16px;
       max-width: none;
       max-height: none;
       user-select: none;
       transform-origin: center;
       box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+      cursor: zoom-in;
     }
     #status {
       position: absolute;
@@ -230,8 +231,10 @@
     function updateTransform() {
       previewImage.style.width = baseWidth * scale + "px";
       previewImage.style.height = baseHeight * scale + "px";
-      previewImage.style.transform =
-        "translate(calc(-50% + " + offsetX + "px), calc(-50% + " + offsetY + "px))";
+      previewImage.style.left = "calc(50% + " + offsetX + "px)";
+      previewImage.style.top = (16 + offsetY) + "px";
+      previewImage.style.transform = "translateX(-50%)";
+      previewImage.style.cursor = scale > 1 ? "grab" : "zoom-in";
       zoomValue.textContent = Math.round(scale * 100) + "%";
       document.getElementById("zoom-out").disabled = scale <= 0.25;
     }
@@ -444,7 +447,7 @@
     }, { passive: false });
 
     viewport.addEventListener("pointerdown", (event) => {
-      if (previewImage.hidden) return;
+      if (previewImage.hidden || scale <= 1) return;
       viewport.setPointerCapture(event.pointerId);
       viewport.classList.add("dragging");
       dragStartX = event.clientX;
@@ -466,6 +469,14 @@
 
     viewport.addEventListener("pointercancel", () => {
       viewport.classList.remove("dragging");
+    });
+
+    previewImage.addEventListener("click", () => {
+      if (scale <= 1.01) {
+        setScale(2);
+      } else {
+        resetView();
+      }
     });
 
     document.getElementById("fullscreen").addEventListener("click", async () => {
