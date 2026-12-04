@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Предпросмотр изображений</title>
+  <style>
+    :root {
+      --bg: #111111;
+      --panel: #1c1c1c;
+      --text: #ffffff;
+      --border: #3a3a3a;
+      --accent: #3b82f6;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-height: 100vh;
+      margin: 0;
+      display: grid;
+      grid-template-rows: auto 1fr;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 16px;
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+    }
+    header h1 {
+      margin: 0;
+      font-size: 18px;
+    }
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button, a.btn {
+      min-width: 40px;
+      min-height: 38px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: #292929;
+      color: var(--text);
+      font: inherit;
+      cursor: pointer;
+      text-decoration: none;
+      text-align: center;
+    }
+    button:hover, a.btn:hover { background: #383838; }
+    button:disabled { opacity: 0.45; cursor: default; }
+    #zoom-value {
+      min-width: 58px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+    main {
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 190px minmax(0, 1fr);
+    }
+    #gallery {
+      overflow-y: auto;
+      padding: 12px;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+    }
+    .thumbnail {
+      width: 100%;
+      display: block;
+      margin-bottom: 10px;
+      border: 2px solid transparent;
+      border-radius: 8px;
+      background: #292929;
+      cursor: pointer;
+      object-fit: cover;
+      aspect-ratio: 4 / 3;
+    }
+    .thumbnail.active {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 1px var(--accent);
+    }
+    #viewport {
+      position: relative;
+      min-width: 0;
+      min-height: 0;
+      overflow: hidden;
+      cursor: grab;
+      background:
+        linear-gradient(45deg, #181818 25%, transparent 25%) 0 0 / 24px 24px,
+        linear-gradient(45deg, transparent 75%, #181818 75%) 0 0 / 24px 24px,
+        linear-gradient(45deg, transparent 75%, #181818 75%) 12px -12px / 24px 24px,
+        linear-gradient(45deg, #181818 25%, #202020 25%) 12px -12px / 24px 24px;
+    }
+    #viewport.dragging { cursor: grabbing; }
+    #preview-image {
+      position: absolute;
+      left: 50%;
+      top: 50%;
+      max-width: none;
+      max-height: none;
+      user-select: none;
+      transform-origin: center;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.55);
+    }
+    #status {
+      position: absolute;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      color: #bbbbbb;
+    }
+    @media (max-width: 700px) {
+      main { grid-template-columns: 1fr; grid-template-rows: 120px minmax(0, 1fr); }
+      #gallery {
+        display: flex;
+        gap: 8px;
+        overflow-x: auto;
+        overflow-y: hidden;
+        border-right: 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .thumbnail {
+        width: 150px;
+        height: 96px;
+        flex: 0 0 auto;
+        margin: 0;
+      }
+      header h1 { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>Предпросмотр изображений</h1>
+    <div class="controls">
+      <a id="back-link" class="btn" href="index.html">← К читателю</a>
+      <button type="button" id="zoom-out" title="Уменьшить">−</button>
+      <span id="zoom-value">100%</span>
+      <button type="button" id="zoom-in" title="Увеличить">+</button>
+      <button type="button" id="zoom-reset" title="Сбросить масштаб">Сброс</button>
+      <button type="button" id="fullscreen" title="Полноэкранный режим">⛶</button>
+    </div>
+  </header>
+
+  <main>
+    <aside id="gallery" aria-label="Миниатюры изображений"></aside>
+    <section id="viewport" aria-label="Просмотр изображения">
+      <div id="status">Выберите изображение</div>
+      <img id="preview-image" alt="" draggable="false" hidden>
+    </section>
+  </main>
+
+  <script>
+    const images = [
+      "assets/images/1.png",
+      "assets/images/2.png",
+      "assets/images/3.png"
+    ];
+
+    const gallery = document.getElementById("gallery");
+    const viewport = document.getElementById("viewport");
+    const previewImage = document.getElementById("preview-image");
+    const status = document.getElementById("status");
+    const zoomValue = document.getElementById("zoom-value");
+    const backLink = document.getElementById("back-link");
+    const urlParams = new URLSearchParams(window.location.search);
+    backLink.href = urlParams.get("back") || "index.html";
+
+    let scale = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let dragStartX = 0;
+    let dragStartY = 0;
+    let startOffsetX = 0;
+    let startOffsetY = 0;
+    let baseWidth = 0;
+    let baseHeight = 0;
+
+    function updateTransform() {
+      previewImage.style.width = baseWidth * scale + "px";
+      previewImage.style.height = baseHeight * scale + "px";
+      previewImage.style.transform =
+        "translate(calc(-50% + " + offsetX + "px), calc(-50% + " + offsetY + "px))";
+      zoomValue.textContent = Math.round(scale * 100) + "%";
+      document.getElementById("zoom-out").disabled = scale <= 0.25;
+    }
+
+    function resetView() {
+      scale = 1;
+      offsetX = 0;
+      offsetY = 0;
+      updateTransform();
+    }
+
+    function setScale(nextScale) {
+      scale = Math.max(0.25, Math.min(5, nextScale));
+      updateTransform();
+    }
+
+    function openImage(src, thumbnail) {
+      document.querySelectorAll(".thumbnail").forEach((item) => {
+        item.classList.remove("active");
+      });
+      thumbnail.classList.add("active");
+      status.textContent = "Загрузка...";
+
+      previewImage.onload = () => {
+        const viewportWidth = viewport.clientWidth;
+        const viewportHeight = viewport.clientHeight;
+        const fitScale = Math.min(
+          (viewportWidth - 40) / previewImage.naturalWidth,
+          (viewportHeight - 40) / previewImage.naturalHeight,
+          1
+        );
+
+        baseWidth = previewImage.naturalWidth * fitScale;
+        baseHeight = previewImage.naturalHeight * fitScale;
+        scale = 1;
+        offsetX = 0;
+        offsetY = 0;
+        previewImage.hidden = false;
+        status.hidden = true;
+        updateTransform();
+      };
+
+      previewImage.onerror = () => {
+        previewImage.hidden = true;
+        status.hidden = false;
+        status.textContent = "Не удалось загрузить изображение";
+      };
+
+      previewImage.src = src;
+    }
+
+    images.forEach((src, index) => {
+      const thumbnail = document.createElement("img");
+      thumbnail.className = "thumbnail";
+      thumbnail.src = src;
+      thumbnail.alt = "Изображение " + (index + 1);
+      thumbnail.loading = index === 0 ? "eager" : "lazy";
+      thumbnail.addEventListener("click", () => openImage(src, thumbnail));
+      gallery.appendChild(thumbnail);
+
+      if (index === 0) openImage(src, thumbnail);
+    });
+
+    document.getElementById("zoom-in").addEventListener("click", () => setScale(scale * 1.25));
+    document.getElementById("zoom-out").addEventListener("click", () => setScale(scale / 1.25));
+    document.getElementById("zoom-reset").addEventListener("click", resetView);
+
+    viewport.addEventListener("wheel", (event) => {
+      event.preventDefault();
+      setScale(scale * (event.deltaY < 0 ? 1.15 : 1 / 1.15));
+    }, { passive: false });
+
+    viewport.addEventListener("pointerdown", (event) => {
+      if (previewImage.hidden) return;
+      viewport.setPointerCapture(event.pointerId);
+      viewport.classList.add("dragging");
+      dragStartX = event.clientX;
+      dragStartY = event.clientY;
+      startOffsetX = offsetX;
+      startOffsetY = offsetY;
+    });
+
+    viewport.addEventListener("pointermove", (event) => {
+      if (!viewport.classList.contains("dragging")) return;
+      offsetX = startOffsetX + event.clientX - dragStartX;
+      offsetY = startOffsetY + event.clientY - dragStartY;
+      updateTransform();
+    });
+
+    viewport.addEventListener("pointerup", () => {
+      viewport.classList.remove("dragging");
+    });
+
+    viewport.addEventListener("pointercancel", () => {
+      viewport.classList.remove("dragging");
+    });
+
+    document.getElementById("fullscreen").addEventListener("click", async () => {
+      if (document.fullscreenElement) {
+        await document.exitFullscreen();
+      } else {
+        await document.documentElement.requestFullscreen();
+      }
+    });
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "+" || event.key === "=") setScale(scale * 1.25);
+      if (event.key === "-") setScale(scale / 1.25);
+      if (event.key === "0") resetView();
+      if (event.key === "Escape" && document.fullscreenElement) {
+        document.exitFullscreen();
+      }
+    });
+
+    window.addEventListener("resize", resetView);
+  </script>
+</body>
+</html>
