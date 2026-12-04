@@ -349,7 +349,8 @@
     const DEFAULT_BOOK = BOOK_DIRECTORY + "Нулевой. Хуже чем Зло.epub";
 
     const urlParams = new URLSearchParams(window.location.search);
-    document.getElementById("back-link").href = urlParams.get("back") || "project.html";
+    const backPage = urlParams.get("back");
+    document.getElementById("back-link").href = backPage === "index.html" ? backPage : "project.html";
 
     let bookFile = urlParams.get("book") || DEFAULT_BOOK;
     if (bookFile.startsWith("books/")) {

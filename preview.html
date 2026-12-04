@@ -262,7 +262,8 @@
       document.title = "Иллюстрации проекта Нулевой";
       document.querySelector("header h1").textContent = "Иллюстрации проекта Нулевой";
     }
-    backLink.href = urlParams.get("back") || "index.html";
+    const backPage = urlParams.get("back");
+    backLink.href = backPage === "project.html" ? backPage : "index.html";
     let mediaByFolder = new Map();
     let allMedia = [];
 
