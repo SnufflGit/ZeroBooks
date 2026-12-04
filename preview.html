@@ -64,17 +64,24 @@
     main {
       min-height: 0;
       display: grid;
-      grid-template-columns: 190px minmax(0, 1fr);
+      grid-template-columns: minmax(0, 1fr);
+      grid-template-rows: 130px minmax(0, 1fr);
     }
     #gallery {
-      overflow-y: auto;
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      overflow-x: auto;
+      overflow-y: hidden;
       padding: 12px;
       background: var(--panel);
-      border-right: 1px solid var(--border);
+      border-bottom: 1px solid var(--border);
+      scroll-behavior: smooth;
     }
     .media-item {
-      width: 100%;
-      margin-bottom: 12px;
+      width: 150px;
+      flex: 0 0 150px;
+      margin: 0;
     }
     .thumbnail {
       width: 100%;
@@ -94,11 +101,19 @@
       line-height: 1.25;
       overflow-wrap: anywhere;
     }
-    .folder-section { margin-bottom: 16px; }
+    .folder-section {
+      display: flex;
+      flex: 0 0 auto;
+      align-items: flex-start;
+      gap: 8px;
+      margin: 0;
+    }
     .folder-label {
-      margin: 0 0 8px;
-      padding-bottom: 6px;
-      border-bottom: 1px solid var(--border);
+      width: 110px;
+      flex: 0 0 110px;
+      margin: 0;
+      padding: 8px 8px 8px 0;
+      border-bottom: 0;
       color: #ffffff;
       font-size: 14px;
       font-weight: 700;
@@ -469,8 +484,12 @@
       const thumbnail = Array.from(document.querySelectorAll(".thumbnail"))
         .find((item) => item.dataset.source === targetSrc);
 
-      if (thumbnail) openImage(targetSrc, thumbnail);
-      thumbnail?.scrollIntoView({ block: "nearest", inline: "nearest" });
+      if (thumbnail) {
+        openImage(targetSrc, thumbnail);
+        const left = thumbnail.offsetLeft -
+          (gallery.clientWidth - thumbnail.offsetWidth) / 2;
+        gallery.scrollTo({ left: Math.max(0, left), behavior: "smooth" });
+      }
     }
 
     folderSelector.addEventListener("change", () => {
@@ -487,6 +506,12 @@
     document.getElementById("refresh-media").addEventListener("click", loadMedia);
     document.getElementById("previous-image").addEventListener("click", () => navigateImage(-1));
     document.getElementById("next-image").addEventListener("click", () => navigateImage(1));
+
+    gallery.addEventListener("wheel", (event) => {
+      if (Math.abs(event.deltaY) > Math.abs(event.deltaX)) {
+        gallery.scrollLeft += event.deltaY;
+      }
+    }, { passive: true });
 
     loadMedia();
 
