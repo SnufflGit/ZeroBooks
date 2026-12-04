@@ -620,13 +620,7 @@
       }
 
       const savedLocation = storageKey ? localStorage.getItem(storageKey) : null;
-      const savedSection = savedLocation ? book.spine.get(savedLocation) : null;
-      const startLocation = savedSection && !savedSection.linear ? undefined : savedLocation;
-      if (savedLocation && !startLocation) {
-        localStorage.removeItem(storageKey);
-      }
-
-      return rendition.display(startLocation || undefined);
+      return rendition.display(savedLocation || undefined);
     }).then(() => {
       document.getElementById("status").style.display = "none";
     }).catch((error) => {
