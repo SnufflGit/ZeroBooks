@@ -95,14 +95,14 @@
   <script>
     const catalog = document.getElementById("catalog");
     const status = document.getElementById("status");
-    const localFallback = ["Нулевой. Хуже чем Зло.epub"];
+    const bookDirectory = "Zero/books/";
+    const localFallback = [
+      { path: "Zero/books/Нулевой. Хуже чем Зло.epub" },
+      { path: "Zero/books/Нулевой. Сплошное Зло.epub" }
+    ];
 
     function titleFromFile(fileName) {
-      return decodeURIComponent(fileName).replace(/\.epub$/i, "");
-    }
-
-    function encodePath(path) {
-      return path.split("/").map(encodeURIComponent).join("/");
+      return fileName.split("/").pop().replace(/\.epub$/i, "");
     }
 
     function renderBooks(files) {
@@ -117,11 +117,11 @@
       files.forEach((file) => {
         const link = document.createElement("a");
         link.className = "book";
-        link.href = "reader.html?book=" + encodeURIComponent(file.name);
+        link.href = "reader.html?book=" + encodeURIComponent(file.path);
 
         const name = document.createElement("span");
         name.className = "book-name";
-        name.textContent = titleFromFile(file.name);
+        name.textContent = titleFromFile(file.path);
 
         const type = document.createElement("span");
         type.className = "book-type";
@@ -144,13 +144,13 @@
         const tree = await response.json();
         const files = tree.tree
           .filter((item) => item.type === "blob")
-          .filter((item) => item.path.startsWith("books/") && /\.epub$/i.test(item.path))
-          .map((item) => ({ name: item.path.slice("books/".length) }))
-          .sort((a, b) => titleFromFile(a.name).localeCompare(titleFromFile(b.name), "ru"));
+          .filter((item) => item.path.startsWith(bookDirectory) && /\.epub$/i.test(item.path))
+          .map((item) => ({ path: item.path }))
+          .sort((a, b) => titleFromFile(a.path).localeCompare(titleFromFile(b.path), "ru"));
 
         renderBooks(files);
       } catch (error) {
-        renderBooks(localFallback.map((name) => ({ name })));
+        renderBooks(localFallback);
         status.textContent = "Каталог обновлен из локального списка";
       }
     }

@@ -129,14 +129,21 @@
   </footer>
 
   <script>
-    const DEFAULT_BOOK = "books/Нулевой. Хуже чем Зло.epub";
+    const BOOK_DIRECTORY = "Zero/books/";
+    const DEFAULT_BOOK = BOOK_DIRECTORY + "Нулевой. Хуже чем Зло.epub";
 
     const urlParams = new URLSearchParams(window.location.search);
     document.getElementById("back-link").href = urlParams.get("back") || "project.html";
 
     let bookFile = urlParams.get("book") || DEFAULT_BOOK;
-    if (!bookFile.startsWith("books/") && !bookFile.includes("/") && urlParams.get("book")) {
-      bookFile = "books/" + bookFile;
+    if (bookFile.startsWith("books/")) {
+      bookFile = BOOK_DIRECTORY + bookFile.slice("books/".length);
+    } else if (!bookFile.startsWith(BOOK_DIRECTORY)) {
+      if (bookFile.includes("/")) {
+        document.getElementById("status").textContent = "Ошибка: указан недопустимый путь к книге.";
+        throw new Error("Invalid EPUB path");
+      }
+      bookFile = BOOK_DIRECTORY + bookFile;
     }
     if (!bookFile.toLowerCase().endsWith(".epub")) {
       bookFile += ".epub";
@@ -152,10 +159,10 @@
       throw new Error("ePub is unavailable");
     }
 
-    const encodedBookFile = encodeURI(bookFile);
+    const encodedBookFile = bookFile.split("/").map(encodeURIComponent).join("/");
     const downloadLink = document.getElementById("download-link");
     downloadLink.href = encodedBookFile;
-    downloadLink.download = bookFile;
+    downloadLink.download = bookFile.split("/").pop();
 
     const book = ePub(encodedBookFile);
     const rendition = book.renderTo("viewer", {
