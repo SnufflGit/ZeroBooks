@@ -117,9 +117,7 @@
       <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
       <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
       <span id="reading-progress" aria-live="polite">Прочитано: рассчитывается…</span>
-      <button type="button" onclick="setTheme('light')" title="Светлая тема">☀️</button>
-      <button type="button" onclick="setTheme('sepia')" title="Сепия">📜</button>
-      <button type="button" onclick="setTheme('dark')" title="Ночная тема">🌙</button>
+      <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая">☀️</button>
       <a id="download-link" href="#" download class="btn" title="Скачать EPUB">⬇ EPUB</a>
     </div>
   </header>
@@ -328,6 +326,22 @@
       document.body.className = theme === "light" ? "" : theme;
       rendition.themes.select(theme);
     }
+
+    const themes = [
+      { name: "светлая", value: "light", icon: "☀️" },
+      { name: "сепия", value: "sepia", icon: "📜" },
+      { name: "тёмная", value: "dark", icon: "🌙" }
+    ];
+    let activeThemeIndex = 0;
+    const themeToggle = document.getElementById("theme-toggle");
+    themeToggle.addEventListener("click", () => {
+      activeThemeIndex = (activeThemeIndex + 1) % themes.length;
+      const theme = themes[activeThemeIndex];
+      setTheme(theme.value);
+      themeToggle.textContent = theme.icon;
+      themeToggle.title = "Тема: " + theme.name;
+      themeToggle.setAttribute("aria-label", "Тема: " + theme.name);
+    });
 
     document.getElementById("prev").onclick = () => rendition.prev();
     document.getElementById("next").onclick = () => rendition.next();
