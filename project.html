@@ -69,7 +69,8 @@
       gap: 14px;
     }
     .book {
-      display: block;
+      display: flex;
+      flex-direction: column;
       min-height: 120px;
       padding: 18px;
       border: 1px solid rgba(255, 255, 255, 0.26);
@@ -86,6 +87,9 @@
       border-radius: 8px;
       background: rgba(255, 255, 255, 0.06);
       object-fit: contain;
+    }
+    .book-info {
+      margin-top: auto;
     }
     .book:hover, .book:focus-visible {
       background: rgba(50, 50, 50, 0.92);
@@ -160,7 +164,10 @@
         type.className = "book-type";
         type.textContent = "EPUB";
 
-        link.append(name, type);
+        const info = document.createElement("div");
+        info.className = "book-info";
+        info.append(name, type);
+        link.appendChild(info);
         catalog.appendChild(link);
       });
     }
