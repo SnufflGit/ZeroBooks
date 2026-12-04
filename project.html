@@ -78,6 +78,15 @@
       color: #ffffff;
       text-decoration: none;
     }
+    .book-cover {
+      display: block;
+      width: 100%;
+      height: 220px;
+      margin: 0 auto 14px;
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.06);
+      object-fit: contain;
+    }
     .book:hover, .book:focus-visible {
       background: rgba(50, 50, 50, 0.92);
       outline: 2px solid #ffffff;
@@ -118,7 +127,7 @@
       return fileName.split("/").pop().replace(/\.epub$/i, "");
     }
 
-    function renderBooks(files) {
+    function renderBooks(files, covers) {
       catalog.innerHTML = "";
 
       if (files.length === 0) {
@@ -132,6 +141,17 @@
         link.className = "book";
         link.href = "reader.html?book=" + encodeURIComponent(file.path);
 
+        const coverPath = covers[file.path];
+        if (typeof coverPath === "string" && coverPath.startsWith("assets/book-covers/")) {
+          const cover = document.createElement("img");
+          cover.className = "book-cover";
+          cover.src = coverPath.split("/").map(encodeURIComponent).join("/");
+          cover.alt = "Обложка: " + titleFromFile(file.path);
+          cover.loading = "lazy";
+          cover.decoding = "async";
+          link.appendChild(cover);
+        }
+
         const name = document.createElement("span");
         name.className = "book-name";
         name.textContent = titleFromFile(file.path);
@@ -143,6 +163,21 @@
         link.append(name, type);
         catalog.appendChild(link);
       });
+    }
+
+    async function loadBookCovers() {
+      const response = await fetch("assets/book-covers/catalog.json", { cache: "no-store" });
+      if (response.status === 404) {
+        console.warn("Каталог обложек не найден");
+        return {};
+      }
+      if (!response.ok) throw new Error("Book cover catalogue unavailable");
+
+      const covers = await response.json();
+      if (!covers || typeof covers !== "object" || Array.isArray(covers)) {
+        throw new Error("Invalid book cover catalogue");
+      }
+      return covers;
     }
 
     async function loadCatalog() {
@@ -161,7 +196,13 @@
           .map((item) => ({ path: item.path }))
           .sort((a, b) => titleFromFile(a.path).localeCompare(titleFromFile(b.path), "ru"));
 
-        renderBooks(files);
+        let covers = {};
+        try {
+          covers = await loadBookCovers();
+        } catch (error) {
+          console.error("Не удалось загрузить превью обложек", error);
+        }
+        renderBooks(files, covers);
       } catch (error) {
         console.error("Не удалось обновить каталог книг", error);
         catalog.replaceChildren();
