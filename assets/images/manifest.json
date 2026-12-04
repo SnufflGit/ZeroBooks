@@ -1,0 +1,37 @@
+{
+  "images": [
+    "assets/images/1.png",
+    "assets/images/2.png",
+    "assets/images/3.png"
+  ],
+  "folders": [
+    {
+      "name": "Все изображения",
+      "path": "",
+      "images": [
+        "assets/images/1.png",
+        "assets/images/2.png",
+        "assets/images/3.png"
+      ]
+    },
+    {
+      "name": "Основные",
+      "path": "subfolder",
+      "images": [
+        "assets/images/subfolder/1.png",
+        "assets/images/subfolder/2.png",
+        "assets/images/subfolder/3.png"
+      ]
+    },
+    {
+      "name": "Орки в космосе",
+      "path": "Орки в космосе",
+      "images": [
+        "assets/images/Орки в космосе/Orc Astronaut’s Epic Frontier Journey.png",
+        "assets/images/Орки в космосе/0ce67538-6389-4934-ae9e-a78838d5048a.png",
+        "assets/images/Орки в космосе/ee6dc222-b0b7-43ed-befc-6df6a8d083f4.png",
+        "assets/images/Орки в космосе/Больше света, больше горизонтов!.png"
+      ]
+    }
+  ]
+}

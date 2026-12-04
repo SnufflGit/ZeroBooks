@@ -40,7 +40,7 @@
       align-items: center;
       gap: 8px;
     }
-    button, a.btn {
+    button, a.btn, select {
       min-width: 40px;
       min-height: 38px;
       padding: 8px 12px;
@@ -53,6 +53,7 @@
       text-decoration: none;
       text-align: center;
     }
+    select { max-width: 180px; }
     button:hover, a.btn:hover { background: #383838; }
     button:disabled { opacity: 0.45; cursor: default; }
     #zoom-value {
@@ -141,6 +142,9 @@
     <h1>Предпросмотр изображений</h1>
     <div class="controls">
       <a id="back-link" class="btn" href="index.html">← К читателю</a>
+      <select id="folder-selector" aria-label="Папка изображений">
+        <option value="">Все изображения</option>
+      </select>
       <button type="button" id="zoom-out" title="Уменьшить">−</button>
       <span id="zoom-value">100%</span>
       <button type="button" id="zoom-in" title="Увеличить">+</button>
@@ -158,20 +162,16 @@
   </main>
 
   <script>
-    const images = [
-      "assets/images/1.png",
-      "assets/images/2.png",
-      "assets/images/3.png"
-    ];
-
     const gallery = document.getElementById("gallery");
     const viewport = document.getElementById("viewport");
     const previewImage = document.getElementById("preview-image");
     const status = document.getElementById("status");
     const zoomValue = document.getElementById("zoom-value");
     const backLink = document.getElementById("back-link");
+    const folderSelector = document.getElementById("folder-selector");
     const urlParams = new URLSearchParams(window.location.search);
     backLink.href = urlParams.get("back") || "index.html";
+    let folderManifest = null;
 
     let scale = 1;
     let offsetX = 0;
@@ -239,17 +239,96 @@
       previewImage.src = src;
     }
 
-    images.forEach((src, index) => {
-      const thumbnail = document.createElement("img");
-      thumbnail.className = "thumbnail";
-      thumbnail.src = src;
-      thumbnail.alt = "Изображение " + (index + 1);
-      thumbnail.loading = index === 0 ? "eager" : "lazy";
-      thumbnail.addEventListener("click", () => openImage(src, thumbnail));
-      gallery.appendChild(thumbnail);
+    function isSafeImagePath(path) {
+      return typeof path === "string" &&
+        path.startsWith("assets/images/") &&
+        !path.includes("..") &&
+        !path.includes("\\");
+    }
 
-      if (index === 0) openImage(src, thumbnail);
+    function renderGallery(images) {
+      gallery.innerHTML = "";
+      previewImage.hidden = true;
+      status.hidden = false;
+      status.textContent = images.length
+        ? "Выберите изображение"
+        : "В этой папке нет изображений";
+
+      const safeImages = images.filter(isSafeImagePath);
+      safeImages.forEach((src, index) => {
+        const thumbnail = document.createElement("img");
+        thumbnail.className = "thumbnail";
+        thumbnail.src = src;
+        thumbnail.alt = "Изображение " + (index + 1);
+        thumbnail.loading = index === 0 ? "eager" : "lazy";
+        thumbnail.addEventListener("click", () => openImage(src, thumbnail));
+        gallery.appendChild(thumbnail);
+
+        if (index === 0) openImage(src, thumbnail);
+      });
+    }
+
+    async function loadManifest() {
+      try {
+        const response = await fetch("assets/images/manifest.json");
+        if (!response.ok) throw new Error("Manifest unavailable");
+
+        folderManifest = await response.json();
+        const folders = Array.isArray(folderManifest.folders)
+          ? folderManifest.folders
+          : [];
+
+        folders.forEach((folder) => {
+          if (!folder || typeof folder.name !== "string") return;
+          const option = document.createElement("option");
+          option.value = folder.path || "";
+          option.textContent = folder.name;
+          folderSelector.appendChild(option);
+        });
+
+        const requestedFolder = urlParams.get("folder") || "";
+        const selectedFolder = folders.find((folder) =>
+          folder.path === requestedFolder
+        );
+        folderSelector.value = selectedFolder ? requestedFolder : "";
+        loadFolder(folderSelector.value);
+      } catch (error) {
+        renderGallery([
+          "assets/images/1.png",
+          "assets/images/2.png",
+          "assets/images/3.png"
+        ]);
+      }
+    }
+
+    function loadFolder(folderPath) {
+      if (!folderManifest) return;
+      const folder = folderManifest.folders.find((item) =>
+        (item.path || "") === folderPath
+      );
+
+      if (folder && Array.isArray(folder.images)) {
+        renderGallery(folder.images);
+      } else {
+        const rootImages = Array.isArray(folderManifest.images)
+          ? folderManifest.images
+          : [];
+        renderGallery(rootImages);
+      }
+    }
+
+    folderSelector.addEventListener("change", () => {
+      const nextUrl = new URL(window.location.href);
+      if (folderSelector.value) {
+        nextUrl.searchParams.set("folder", folderSelector.value);
+      } else {
+        nextUrl.searchParams.delete("folder");
+      }
+      history.replaceState(null, "", nextUrl);
+      loadFolder(folderSelector.value);
     });
+
+    loadManifest();
 
     document.getElementById("zoom-in").addEventListener("click", () => setScale(scale * 1.25));
     document.getElementById("zoom-out").addEventListener("click", () => setScale(scale / 1.25));
