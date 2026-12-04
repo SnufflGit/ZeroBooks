@@ -56,6 +56,12 @@
     select { max-width: 180px; }
     button:hover, a.btn:hover { background: #383838; }
     button:disabled { opacity: 0.45; cursor: default; }
+    #back-link {
+      min-width: 44px;
+      font-size: 26px;
+      font-weight: 900;
+      line-height: 1;
+    }
     .image-nav {
       min-width: 44px;
       padding: 4px 8px;
@@ -212,7 +218,7 @@
   <header>
     <h1>Предпросмотр изображений</h1>
     <div class="controls">
-      <a id="back-link" class="btn" href="index.html">← На главную</a>
+      <a id="back-link" class="btn" href="index.html" title="На главную" aria-label="На главную">←</a>
       <select id="folder-selector" aria-label="Папка изображений">
         <option value="">Все изображения</option>
       </select>
