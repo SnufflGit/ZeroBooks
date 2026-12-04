@@ -54,6 +54,16 @@
       line-height: 1;
       text-align: center;
     }
+    .book-title {
+      flex: 0 1 280px;
+      min-width: 0;
+      overflow: hidden;
+      color: var(--text);
+      font-size: 15px;
+      font-weight: 600;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
     .icon {
       width: 18px;
       height: 18px;
@@ -237,6 +247,10 @@
       }
       #toc { width: 120px; max-width: 120px; }
       .controls-group a.back-to-catalog { min-width: 34px; }
+      .book-title {
+        flex: 0 1 30vw;
+        font-size: 13.2px;
+      }
       #reading-progress {
         padding: 3.6px 2.4px;
         font-size: 13.2px;
@@ -248,6 +262,7 @@
   <header>
     <div class="controls-group">
       <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
+      <span id="book-title" class="book-title"></span>
       <select id="toc" aria-label="Оглавление">
         <option>Загрузка оглавления...</option>
       </select>
@@ -315,6 +330,10 @@
 
     const encodedBookFile = bookFile.split("/").map(encodeURIComponent).join("/");
     const downloadLink = document.getElementById("download-link");
+    const bookTitleElement = document.getElementById("book-title");
+    const fileTitle = bookFile.split("/").pop().replace(/\.epub$/i, "");
+    bookTitleElement.textContent = fileTitle;
+    bookTitleElement.title = fileTitle;
     downloadLink.href = encodedBookFile;
     downloadLink.download = bookFile.split("/").pop();
 
@@ -471,7 +490,11 @@
     });
 
     book.loaded.metadata.then((meta) => {
-      if (meta.title) document.title = meta.title;
+      const metadataTitle = typeof meta.title === "string" ? meta.title.trim() : "";
+      const title = metadataTitle || fileTitle;
+      bookTitleElement.textContent = title;
+      bookTitleElement.title = title;
+      document.title = title;
     });
 
     const storageKey = "epub-loc-" + bookFile;
@@ -492,21 +515,33 @@
       const select = document.getElementById("toc");
       select.innerHTML = "";
 
-      nav.toc.forEach((chapter) => {
-        const label = typeof chapter.label === "string" ? chapter.label.trim() : "";
-        if (!label) return;
+      (nav.landmarks || [])
+        .filter((landmark) => landmark.type === "cover")
+        .forEach((landmark) => {
+          const section = book.spine.get(landmark.href);
+          if (section) section.linear = false;
+        });
 
-        const section = book.spine.get(chapter.href);
-        if (/^(?:cover|обложка)$/i.test(label) && section) {
-          section.linear = false;
-        }
-        if (section && !section.linear) return;
+      function addTocOptions(chapters) {
+        chapters.forEach((chapter) => {
+          const label = typeof chapter.label === "string" ? chapter.label.trim() : "";
+          const section = book.spine.get(chapter.href);
+          if (/^(?:cover|обложка)$/i.test(label) && section) {
+            section.linear = false;
+          }
+          if (label && (!section || section.linear)) {
+            const option = document.createElement("option");
+            option.textContent = label;
+            option.value = chapter.href;
+            select.appendChild(option);
+          }
+          if (Array.isArray(chapter.subitems)) {
+            addTocOptions(chapter.subitems);
+          }
+        });
+      }
 
-        const option = document.createElement("option");
-        option.textContent = label;
-        option.value = chapter.href;
-        select.appendChild(option);
-      });
+      addTocOptions(nav.toc);
 
       select.onchange = () => rendition.display(select.value);
 
