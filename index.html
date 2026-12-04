@@ -12,6 +12,9 @@
       margin: 0;
       display: grid;
       place-items: center;
+      align-content: center;
+      gap: 20px;
+      padding: 24px 0;
       background-color: #111111;
       background-image: url("assets/images/Обложка.jpeg");
       background-position: center top;
@@ -47,10 +50,17 @@
       grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 14px;
     }
+    footer {
+      position: relative;
+      z-index: 1;
+      width: min(680px, calc(100% - 32px));
+      text-align: center;
+    }
     .opds-info {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      padding: 18px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 12px;
+      background: rgba(20, 20, 20, 0.78);
       color: rgba(255, 255, 255, 0.82);
       line-height: 1.6;
     }
@@ -65,14 +75,31 @@
       color: #ffffff;
       overflow-wrap: anywhere;
     }
+    .contact-link {
+      display: inline-block;
+      margin-top: 14px;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    #contact-dialog {
+      width: min(560px, calc(100% - 32px));
+      max-height: calc(100% - 32px);
+      padding: 24px;
+      overflow: auto;
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      border-radius: 16px;
+      background: #171717;
+      color: #ffffff;
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+    }
+    #contact-dialog::backdrop {
+      background: rgba(0, 0, 0, 0.72);
+    }
     .contact-info {
-      margin-top: 24px;
-      padding-top: 20px;
-      border-top: 1px solid rgba(255, 255, 255, 0.22);
       text-align: left;
     }
     .contact-info h2 {
-      margin: 0 0 8px;
+      margin: 0 36px 8px;
       text-align: center;
       font-size: 18px;
     }
@@ -125,6 +152,17 @@
     .contact-info button:disabled {
       cursor: not-allowed;
       opacity: 0.65;
+    }
+    .contact-close {
+      position: absolute;
+      top: 16px;
+      right: 16px;
+      width: 36px !important;
+      height: 36px;
+      margin: 0 !important;
+      padding: 0 !important;
+      font-size: 24px !important;
+      line-height: 1;
     }
     #contact-status {
       min-height: 1.5em;
@@ -186,6 +224,8 @@
       <a href="preview.html"><i class="icon" data-lucide="images" aria-hidden="true"></i>Нейрослоп</a>
       <a href="project.html"><i class="icon" data-lucide="book-open" aria-hidden="true"></i>Проект Нулевой</a>
     </nav>
+  </main>
+  <footer>
     <section class="opds-info" aria-labelledby="opds-heading">
       <h2 id="opds-heading">Подключение книжной ленты</h2>
       <p>В приложении для чтения добавьте OPDS-каталог по адресу:</p>
@@ -193,7 +233,11 @@
       <p>Формат ленты: OPDS (Atom/XML). Авторизация не требуется; книги доступны в формате EPUB.</p>
       <p>Лента обновляется автоматически при публикации изменений на сайте.</p>
     </section>
-    <section class="contact-info" aria-labelledby="contact-heading">
+    <a class="contact-link" id="contact-open" href="#contact-dialog" aria-haspopup="dialog">Написать автору сайта</a>
+  </footer>
+  <dialog id="contact-dialog" aria-labelledby="contact-heading">
+    <section class="contact-info">
+      <button class="contact-close" id="contact-close" type="button" aria-label="Закрыть окно">×</button>
       <h2 id="contact-heading">Написать автору сайта</h2>
       <p>Сообщение будет отправлено на электронную почту. Ваш адрес можно будет использовать для ответа.</p>
       <form id="contact-form" method="post" target="_blank">
@@ -208,18 +252,32 @@
         <p id="contact-status" role="status" aria-live="polite">Загружается проверка от ботов…</p>
       </form>
     </section>
-  </main>
+  </dialog>
   <script src="https://unpkg.com/lucide@1.87.0"></script>
   <script>
     if (window.lucide) lucide.createIcons();
     else console.error("Не удалось загрузить Lucide.");
 
     const contactForm = document.getElementById("contact-form");
+    const contactDialog = document.getElementById("contact-dialog");
+    const contactOpen = document.getElementById("contact-open");
+    const contactClose = document.getElementById("contact-close");
     const contactSubmit = document.getElementById("contact-submit");
     const contactStatus = document.getElementById("contact-status");
     const contactEndpoint = "https://script.google.com/macros/s/AKfycbzrrGLKmoGNSFl5_oa-2sOzEhQeT2l3LdFYwFhGWSHCFN4WNxwlIRR92MMcLZI7ElAn/exec"; // Apps Script web app URL ending in /exec.
     const recaptchaSiteKey = "6LdPbz8uAAAAAF_Lp7kM8lvrnn2P2qXon0ZZEJbK"; // Public reCAPTCHA v2 site key for book.snuffl.ru.
     let recaptchaWidgetId;
+    let recaptchaApiReady = false;
+
+    contactOpen.addEventListener("click", (event) => {
+      event.preventDefault();
+      contactDialog.showModal();
+      if (recaptchaApiReady && recaptchaWidgetId === undefined) renderContactRecaptcha();
+    });
+    contactClose.addEventListener("click", () => contactDialog.close());
+    contactDialog.addEventListener("click", (event) => {
+      if (event.target === contactDialog) contactDialog.close();
+    });
 
     if (contactEndpoint && recaptchaSiteKey) {
       contactForm.action = contactEndpoint;
@@ -231,19 +289,8 @@
         contactStatus.textContent = "Не удалось загрузить проверку от ботов. Попробуйте позже.";
       };
       window.renderContactRecaptcha = () => {
-        recaptchaWidgetId = grecaptcha.render("contact-recaptcha", {
-          sitekey: recaptchaSiteKey,
-          size: window.matchMedia("(max-width: 420px)").matches ? "compact" : "normal",
-          callback: () => {
-            contactSubmit.disabled = false;
-            contactStatus.textContent = "";
-          },
-          "expired-callback": () => {
-            contactSubmit.disabled = true;
-            contactStatus.textContent = "Проверка истекла. Пройдите её ещё раз.";
-          }
-        });
-        contactStatus.textContent = "Пройдите проверку, чтобы отправить сообщение.";
+        recaptchaApiReady = true;
+        if (contactDialog.open) renderContactRecaptcha();
       };
       contactForm.addEventListener("submit", (event) => {
         if (!grecaptcha.getResponse(recaptchaWidgetId)) {
@@ -252,6 +299,22 @@
         }
       });
       document.head.appendChild(recaptchaScript);
+    }
+
+    function renderContactRecaptcha() {
+      recaptchaWidgetId = grecaptcha.render("contact-recaptcha", {
+        sitekey: recaptchaSiteKey,
+        size: window.matchMedia("(max-width: 420px)").matches ? "compact" : "normal",
+        callback: () => {
+          contactSubmit.disabled = false;
+          contactStatus.textContent = "";
+        },
+        "expired-callback": () => {
+          contactSubmit.disabled = true;
+          contactStatus.textContent = "Проверка истекла. Пройдите её ещё раз.";
+        }
+      });
+      contactStatus.textContent = "Пройдите проверку, чтобы отправить сообщение.";
     }
   </script>
 </body>
