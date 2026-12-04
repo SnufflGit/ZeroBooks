@@ -379,6 +379,11 @@
       doc.documentElement.style.touchAction = "pan-y";
       if (doc.body) doc.body.style.touchAction = "pan-y";
 
+      const imageLayoutStyles = doc.createElement("style");
+      imageLayoutStyles.textContent =
+        "img { float: none !important; clear: both !important; display: block !important; margin-left: auto !important; margin-right: auto !important; }";
+      (doc.head || doc.documentElement).appendChild(imageLayoutStyles);
+
       doc.querySelectorAll("img").forEach((image) => {
         image.tabIndex = 0;
         image.setAttribute("role", "button");
