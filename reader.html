@@ -554,9 +554,11 @@
       document.title = title;
     });
 
-    const storageKey = "epub-loc-" + bookFile;
+    let storageKey = "";
     rendition.on("relocated", (location) => {
-      localStorage.setItem(storageKey, location.start.cfi);
+      if (storageKey) {
+        localStorage.setItem(storageKey, location.start.cfi);
+      }
       updateReadingProgress(location.start.cfi);
       const select = document.getElementById("toc");
       for (let i = 0; i < select.options.length; i++) {
@@ -568,7 +570,7 @@
       }
     });
 
-    book.loaded.navigation.then((nav) => {
+    book.loaded.navigation.then(async (nav) => {
       const select = document.getElementById("toc");
       select.innerHTML = "";
 
@@ -602,7 +604,21 @@
 
       select.onchange = () => rendition.display(select.value);
 
-      const savedLocation = localStorage.getItem(storageKey);
+      try {
+        const response = await fetch(BOOK_DIRECTORY + "catalog.json", { cache: "no-store" });
+        if (!response.ok) throw new Error("Book catalogue unavailable");
+
+        const catalog = await response.json();
+        const revision = catalog && catalog.revisions && catalog.revisions[bookFile];
+        if (typeof revision !== "string" || !/^[a-f0-9]{64}$/i.test(revision)) {
+          throw new Error("Book revision unavailable");
+        }
+        storageKey = "epub-loc-" + bookFile + "-" + revision;
+      } catch (error) {
+        console.error("Не удалось проверить версию EPUB; сохранённая позиция не используется.", error);
+      }
+
+      const savedLocation = storageKey ? localStorage.getItem(storageKey) : null;
       const savedSection = savedLocation ? book.spine.get(savedLocation) : null;
       const startLocation = savedSection && !savedSection.linear ? undefined : savedLocation;
       if (savedLocation && !startLocation) {
