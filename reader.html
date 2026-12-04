@@ -39,15 +39,26 @@
     header {
       z-index: 10;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 10px;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
       padding: 10px 16px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
     }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .toolbar::-webkit-scrollbar { display: none; }
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .toolbar > .controls-group { flex: 0 0 auto; flex-wrap: nowrap; }
     .controls-group a.back-to-catalog {
       min-width: 41px;
       padding: 5.76px 9.6px;
@@ -55,12 +66,13 @@
       text-align: center;
     }
     .book-title {
-      flex: 0 1 280px;
-      min-width: 0;
+      align-self: center;
+      max-width: 100%;
       overflow: hidden;
       color: var(--text);
       font-size: 15px;
       font-weight: 600;
+      text-align: center;
       text-overflow: ellipsis;
       white-space: nowrap;
     }
@@ -223,14 +235,9 @@
     }
     @media (max-width: 700px) {
       header {
-        flex-wrap: nowrap;
-        justify-content: flex-start;
-        gap: 4px;
         padding: 4px 6px;
-        overflow-x: auto;
-        scrollbar-width: none;
       }
-      header::-webkit-scrollbar { display: none; }
+      .toolbar { gap: 4px; }
       .controls-group {
         flex: 0 0 auto;
         flex-wrap: nowrap;
@@ -248,7 +255,6 @@
       #toc { width: 120px; max-width: 120px; }
       .controls-group a.back-to-catalog { min-width: 34px; }
       .book-title {
-        flex: 0 1 30vw;
         font-size: 13.2px;
       }
       #reading-progress {
@@ -260,22 +266,24 @@
 </head>
 <body>
   <header>
-    <div class="controls-group">
-      <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
-      <span id="book-title" class="book-title"></span>
-      <select id="toc" aria-label="Оглавление">
-        <option>Загрузка оглавления...</option>
-      </select>
+    <div class="toolbar">
+      <div class="controls-group">
+        <a id="back-link" href="project.html" class="btn back-to-catalog" title="К каталогу" aria-label="К каталогу"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
+        <select id="toc" aria-label="Оглавление">
+          <option>Загрузка оглавления...</option>
+        </select>
+      </div>
+      <div class="controls-group">
+        <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
+        <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
+        <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
+        <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
+        <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая"><i class="icon" data-lucide="sun" aria-hidden="true"></i></button>
+        <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
+        <a id="download-link" href="#" download class="btn icon-label" title="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i>EPUB</a>
+      </div>
     </div>
-    <div class="controls-group">
-      <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
-      <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-      <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
-      <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
-      <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая"><i class="icon" data-lucide="sun" aria-hidden="true"></i></button>
-      <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
-      <a id="download-link" href="#" download class="btn icon-label" title="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i>EPUB</a>
-    </div>
+    <span id="book-title" class="book-title"></span>
   </header>
 
   <main id="viewer-container">
@@ -343,6 +351,16 @@
       height: "100%",
       spread: "none"
     });
+    book.spine.hooks.content.register((doc) => {
+      doc.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
+        const hasAccessibleContent = heading.hasAttribute("aria-label") ||
+          heading.querySelector("img, svg, video, audio, canvas, object, iframe");
+        if (!heading.textContent.trim() && !hasAccessibleContent) {
+          heading.remove();
+        }
+      });
+    });
+
     const readingProgress = document.getElementById("reading-progress");
     let locationsReady = false;
 
