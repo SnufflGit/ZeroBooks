@@ -1,0 +1,12 @@
+{
+  "name": "zerobooks-contact-form",
+  "private": true,
+  "version": "1.0.0",
+  "main": "index.js",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "nodemailer": "^10.6.3"
+  }
+}
