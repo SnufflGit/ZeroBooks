@@ -36,6 +36,9 @@ jobs:
       - name: Generate video catalogue
         run: python scripts/generate_video_catalog.py
 
+      - name: Generate video posters
+        run: python scripts/generate_video_posters.py
+
       - name: Extract book cover previews
         run: python scripts/extract_epub_covers.py
 
