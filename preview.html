@@ -231,6 +231,7 @@
     let dragStartY = 0;
     let startOffsetX = 0;
     let startOffsetY = 0;
+    let dragMoved = false;
     let baseWidth = 0;
     let baseHeight = 0;
 
@@ -460,8 +461,9 @@
 
     viewport.addEventListener("pointerdown", (event) => {
       if (previewImage.hidden || scale <= 1) return;
-      viewport.setPointerCapture(event.pointerId);
+      previewImage.setPointerCapture(event.pointerId);
       viewport.classList.add("dragging");
+      dragMoved = false;
       dragStartX = event.clientX;
       dragStartY = event.clientY;
       startOffsetX = offsetX;
@@ -470,6 +472,10 @@
 
     viewport.addEventListener("pointermove", (event) => {
       if (!viewport.classList.contains("dragging")) return;
+      if (Math.abs(event.clientX - dragStartX) > 3 ||
+          Math.abs(event.clientY - dragStartY) > 3) {
+        dragMoved = true;
+      }
       offsetX = startOffsetX + event.clientX - dragStartX;
       offsetY = startOffsetY + event.clientY - dragStartY;
       updateTransform();
@@ -477,13 +483,21 @@
 
     viewport.addEventListener("pointerup", () => {
       viewport.classList.remove("dragging");
+      window.setTimeout(() => {
+        dragMoved = false;
+      }, 250);
     });
 
     viewport.addEventListener("pointercancel", () => {
       viewport.classList.remove("dragging");
     });
 
-    previewImage.addEventListener("click", () => {
+    previewImage.addEventListener("click", (event) => {
+      event.stopPropagation();
+      if (dragMoved) {
+        dragMoved = false;
+        return;
+      }
       if (scale <= 1.01) {
         setScale(2);
       } else {
