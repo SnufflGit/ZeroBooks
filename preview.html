@@ -295,9 +295,18 @@
 
     function isSafeImagePath(path) {
       return typeof path === "string" &&
-        path.startsWith("assets/images/") &&
+        (path.startsWith("assets/images/") ||
+         path.startsWith("https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/assets/images/")) &&
         !path.includes("..") &&
         !path.includes("\\");
+    }
+
+    function getRelativeImagePath(src) {
+      const rawPrefix = "https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/";
+      const repositoryPath = src.startsWith(rawPrefix)
+        ? decodeURIComponent(src.slice(rawPrefix.length))
+        : decodeURIComponent(src);
+      return repositoryPath.slice("assets/images/".length);
     }
 
     function renderGallery(images) {
@@ -312,7 +321,7 @@
       const groupedImages = new Map();
 
       safeImages.forEach((src) => {
-        const relativePath = decodeURIComponent(src).slice("assets/images/".length);
+        const relativePath = getRelativeImagePath(src);
         const slashIndex = relativePath.lastIndexOf("/");
         const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
         if (!groupedImages.has(folderPath)) groupedImages.set(folderPath, []);
@@ -341,7 +350,7 @@
           thumbnail.className = "thumbnail";
           thumbnail.src = src;
 
-          const relativePath = decodeURIComponent(src).slice("assets/images/".length);
+          const relativePath = getRelativeImagePath(src);
           const fileName = relativePath.split("/").pop();
           const captionText = fileName.replace(/\.[^/.]+$/, "");
           thumbnail.alt = captionText;
@@ -370,6 +379,11 @@
       return path.split("/").map(encodeURIComponent).join("/");
     }
 
+    function toRawUrl(repositoryPath) {
+      return "https://raw.githubusercontent.com/SnufflGit/ZeroBooks/main/" +
+        encodePath(repositoryPath);
+    }
+
     async function loadMedia() {
       status.hidden = false;
       status.textContent = "Сканирование папки медиа...";
@@ -387,12 +401,12 @@
         allMedia = files
           .filter((item) => item.type === "blob" && mediaExtensions.test(item.path))
           .filter((item) => item.path.startsWith("assets/images/"))
-          .map((item) => encodePath(item.path))
-          .sort((a, b) => decodeURIComponent(a).localeCompare(decodeURIComponent(b), "ru"));
+          .map((item) => toRawUrl(item.path))
+          .sort((a, b) => getRelativeImagePath(a).localeCompare(getRelativeImagePath(b), "ru"));
 
         mediaByFolder = new Map();
         allMedia.forEach((path) => {
-          const relativePath = decodeURIComponent(path).slice("assets/images/".length);
+          const relativePath = getRelativeImagePath(path);
           const slashIndex = relativePath.lastIndexOf("/");
           const folderPath = slashIndex >= 0
             ? relativePath.slice(0, slashIndex)
