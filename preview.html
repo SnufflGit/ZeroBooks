@@ -503,6 +503,13 @@
       loadFolder(folderSelector.value);
     });
 
+    folderSelector.addEventListener("keydown", (event) => {
+      if (event.key === "ArrowLeft" || event.key === "ArrowRight") {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    });
+
     document.getElementById("refresh-media").addEventListener("click", loadMedia);
     document.getElementById("previous-image").addEventListener("click", () => navigateImage(-1));
     document.getElementById("next-image").addEventListener("click", () => navigateImage(1));
@@ -579,6 +586,11 @@
     });
 
     document.addEventListener("keydown", (event) => {
+      if (event.target === folderSelector) return;
+      if (event.target instanceof HTMLSelectElement ||
+          event.target instanceof HTMLInputElement ||
+          event.target instanceof HTMLButtonElement ||
+          event.target instanceof HTMLAnchorElement) return;
       if (event.key === "ArrowLeft") navigateImage(-1);
       if (event.key === "ArrowRight") navigateImage(1);
       if (event.key === "+" || event.key === "=") setScale(scale * 1.25);
