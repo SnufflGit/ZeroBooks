@@ -38,27 +38,28 @@
     }
     header {
       z-index: 10;
-      display: flex;
-      flex-direction: column;
-      align-items: stretch;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, min(26vw, 320px)) minmax(0, 1fr);
+      grid-template-areas: "left title right";
+      align-items: center;
       gap: 6px;
       padding: 10px 16px;
       background: var(--card);
       border-bottom: 1px solid var(--border);
     }
     .toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      min-width: 0;
-      flex-wrap: nowrap;
-      overflow-x: auto;
-      scrollbar-width: none;
+      display: contents;
     }
-    .toolbar::-webkit-scrollbar { display: none; }
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .toolbar > .controls-group { flex: 0 0 auto; flex-wrap: nowrap; }
+    .toolbar > .controls-group:first-child {
+      grid-area: left;
+      justify-self: start;
+    }
+    .toolbar > .controls-group:last-child {
+      grid-area: right;
+      justify-self: end;
+    }
     .controls-group a.back-to-catalog {
       min-width: 41px;
       padding: 5.76px 9.6px;
@@ -66,6 +67,7 @@
       text-align: center;
     }
     .book-title {
+      grid-area: title;
       align-self: center;
       max-width: 100%;
       overflow: hidden;
@@ -235,9 +237,21 @@
     }
     @media (max-width: 700px) {
       header {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
         padding: 4px 6px;
       }
-      .toolbar { gap: 4px; }
+      .toolbar {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+        min-width: 0;
+        flex-wrap: nowrap;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .toolbar::-webkit-scrollbar { display: none; }
       .controls-group {
         flex: 0 0 auto;
         flex-wrap: nowrap;
@@ -255,12 +269,37 @@
       #toc { width: 120px; max-width: 120px; }
       .controls-group a.back-to-catalog { min-width: 34px; }
       .book-title {
+        width: 100%;
         font-size: 13.2px;
       }
       #reading-progress {
         padding: 3.6px 2.4px;
         font-size: 13.2px;
       }
+    }
+    @media (min-width: 701px) and (max-width: 1000px) {
+      header { padding: 6px 8px; column-gap: 4px; }
+      header { grid-template-columns: minmax(0, 1fr) minmax(0, 20vw) minmax(0, 1fr); }
+      .toolbar > .controls-group {
+        min-width: 0;
+        max-width: 100%;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+      .toolbar > .controls-group::-webkit-scrollbar { display: none; }
+      header .controls-group > button,
+      header .controls-group > a.btn,
+      header .controls-group > select {
+        height: 32px;
+        min-height: 32px;
+        padding: 2px 4px;
+        font-size: 12.2px;
+        line-height: 24px;
+      }
+      #toc { width: 120px; max-width: 120px; }
+      .controls-group { gap: 3px; }
+      .controls-group a.back-to-catalog { min-width: 34px; }
+      .book-title { font-size: 12.2px; }
     }
   </style>
 </head>
@@ -280,7 +319,7 @@
         <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
         <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая"><i class="icon" data-lucide="sun" aria-hidden="true"></i></button>
         <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
-        <a id="download-link" href="#" download class="btn icon-label" title="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i>EPUB</a>
+        <a id="download-link" href="#" download class="btn" title="Скачать EPUB" aria-label="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i></a>
       </div>
     </div>
     <span id="book-title" class="book-title"></span>
