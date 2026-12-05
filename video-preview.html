@@ -73,6 +73,10 @@
     }
     button:hover, a.btn:hover { background: var(--site-hover); }
     button:disabled { opacity: 0.45; cursor: default; }
+    #back-link {
+      display: inline-grid;
+      place-items: center;
+    }
     .icon {
       width: 18px;
       height: 18px;
@@ -268,6 +272,7 @@
       if (index < 0 || index >= videos.length) return;
 
       selectedIndex = index;
+      const posterPath = encodePath(VIDEO_DIRECTORY + "posters/" + videos[index].slice(VIDEO_DIRECTORY.length) + ".jpg");
       const buttons = gallery.querySelectorAll(".video-select");
       buttons.forEach((button, buttonIndex) => {
         button.classList.toggle("active", buttonIndex === index);
@@ -281,6 +286,7 @@
       player.hidden = false;
       status.hidden = false;
       status.textContent = "Загрузка видео…";
+      player.poster = posterPath;
       player.src = encodePath(videos[index]);
       player.load();
     }
