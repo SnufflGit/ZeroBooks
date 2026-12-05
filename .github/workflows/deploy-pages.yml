@@ -57,7 +57,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir _site
-          cp 404.html CNAME index.html music-preview.html opds.xml preview.html project.html reader.html video-preview.html _site/
+          cp 404.html CNAME index.html music-preview.html opds.xml preview.html project.html reader.html video-preview.html yandex_e5c84adb01906585.html _site/
           cp -a assets siteimage Zero _site/
 
       - name: Upload Pages artifact
