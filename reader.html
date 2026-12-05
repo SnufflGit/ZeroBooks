@@ -26,6 +26,24 @@
       color: var(--text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
+    body.light {
+      --bg: #f3f5f7;
+      --card: #ffffff;
+      --text: #202830;
+      --border: rgba(32, 40, 48, 0.22);
+    }
+    body.sepia {
+      --bg: #f4ecd8;
+      --card: #fbf5e6;
+      --text: #433422;
+      --border: rgba(67, 52, 34, 0.24);
+    }
+    body.dark {
+      --bg: #111111;
+      --card: #1c1c1c;
+      --text: #e0e0e0;
+      --border: #3a3a3a;
+    }
     header {
       z-index: 10;
       display: grid;
@@ -307,7 +325,7 @@
         <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
         <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
         <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
-        <button type="button" id="theme-toggle" title="Тема: светлая" aria-label="Тема: светлая"><i class="icon" data-lucide="sun" aria-hidden="true"></i></button>
+        <button type="button" id="theme-toggle" title="Тема: тёмная" aria-label="Тема: тёмная"><i class="icon" data-lucide="moon" aria-hidden="true"></i></button>
         <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
         <a id="download-link" href="#" download class="btn" title="Скачать EPUB" aria-label="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i></a>
       </div>
@@ -655,8 +673,8 @@
     };
 
     function setTheme(theme) {
-      document.body.classList.remove("dark", "sepia");
-      if (theme !== "light") document.body.classList.add(theme);
+      document.body.classList.remove("light", "dark", "sepia");
+      document.body.classList.add(theme);
       rendition.themes.select(theme);
       rendition.themes.override("color", themeTextColors[theme]);
     }
@@ -666,7 +684,10 @@
       { name: "сепия", value: "sepia", icon: "scroll-text" },
       { name: "тёмная", value: "dark", icon: "moon" }
     ];
-    let activeThemeIndex = 0;
+    let activeThemeIndex = themes.findIndex((theme) =>
+      theme.value === document.documentElement.dataset.siteTheme
+    );
+    if (activeThemeIndex < 0) activeThemeIndex = 2;
     const themeToggle = document.getElementById("theme-toggle");
     function setButtonIcon(button, iconName) {
       const icon = document.createElement("i");
@@ -676,6 +697,12 @@
       button.replaceChildren(icon);
       if (window.lucide) lucide.createIcons({ root: button });
     }
+
+    const initialTheme = themes[activeThemeIndex];
+    setTheme(initialTheme.value);
+    setButtonIcon(themeToggle, initialTheme.icon);
+    themeToggle.title = "Тема: " + initialTheme.name;
+    themeToggle.setAttribute("aria-label", "Тема: " + initialTheme.name);
 
     themeToggle.addEventListener("click", () => {
       activeThemeIndex = (activeThemeIndex + 1) % themes.length;

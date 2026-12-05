@@ -1,6 +1,6 @@
 (() => {
   const storageKey = "zerobooks-site-theme";
-  let currentTheme = "light";
+  let currentTheme = "dark";
 
   try {
     const storedTheme = localStorage.getItem(storageKey);
@@ -21,7 +21,9 @@
       }
 
       button.setAttribute("aria-pressed", String(isDark));
-      button.title = isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+      const label = isDark ? "Переключить на светлую тему" : "Переключить на тёмную тему";
+      button.setAttribute("aria-label", label);
+      button.title = label;
       icon.textContent = isDark ? "☀" : "☾";
     });
   }

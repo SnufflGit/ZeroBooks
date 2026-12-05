@@ -151,11 +151,7 @@
       min-height: 0;
       overflow: hidden;
       cursor: default;
-      background:
-        linear-gradient(45deg, var(--site-checker-a) 25%, transparent 25%) 0 0 / 24px 24px,
-        linear-gradient(45deg, transparent 75%, var(--site-checker-a) 75%) 0 0 / 24px 24px,
-        linear-gradient(45deg, transparent 75%, var(--site-checker-a) 75%) 12px -12px / 24px 24px,
-        linear-gradient(45deg, var(--site-checker-a) 25%, var(--site-checker-b) 25%) 12px -12px / 24px 24px;
+      background: var(--bg);
     }
     #viewport.dragging { cursor: grabbing; }
     #preview-image {
@@ -226,8 +222,8 @@
     <h1>Каталог</h1>
     <div class="controls">
       <a id="back-link" class="btn" href="index.html" title="На главную" aria-label="На главную"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
-      <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Тёмная тема" aria-pressed="false" title="Переключить на тёмную тему">
-        <span data-theme-icon aria-hidden="true">☾</span>
+      <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Переключить на светлую тему" aria-pressed="true" title="Переключить на светлую тему">
+        <span data-theme-icon aria-hidden="true">☀</span>
       </button>
       <select id="folder-selector" aria-label="Папка изображений">
         <option value="">Все изображения</option>

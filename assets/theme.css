@@ -1,29 +1,4 @@
 :root {
-  color-scheme: light;
-  --site-background: #f3f5f7;
-  --site-panel: #ffffff;
-  --site-control-background: #eef1f4;
-  --site-text: #202830;
-  --site-muted: #56616d;
-  --site-border: rgba(32, 40, 48, 0.22);
-  --site-hover: #e0e5ea;
-  --site-accent: #2563eb;
-  --site-link: #1849a9;
-  --site-surface-overlay: rgba(255, 255, 255, 0.88);
-  --site-control-overlay: rgba(255, 255, 255, 0.68);
-  --site-control-hover: rgba(255, 255, 255, 0.9);
-  --site-image-overlay: rgba(0, 0, 0, 0.12);
-  --site-project-overlay: rgba(255, 255, 255, 0.36);
-  --site-input-background: rgba(255, 255, 255, 0.9);
-  --site-modal-background: #ffffff;
-  --site-modal-backdrop: rgba(0, 0, 0, 0.45);
-  --site-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
-  --site-checker-a: #eeeeee;
-  --site-checker-b: #ffffff;
-  --site-player-background: radial-gradient(ellipse at center, #ffffff 0, #e6e9ed 75%);
-}
-
-:root[data-site-theme="dark"] {
   color-scheme: dark;
   --site-background: #111111;
   --site-panel: #1c1c1c;
@@ -43,9 +18,28 @@
   --site-modal-background: #171717;
   --site-modal-backdrop: rgba(0, 0, 0, 0.72);
   --site-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
-  --site-checker-a: #181818;
-  --site-checker-b: #202020;
-  --site-player-background: radial-gradient(ellipse at center, #202020 0, #080808 75%);
+}
+
+:root[data-site-theme="light"] {
+  color-scheme: light;
+  --site-background: #f3f5f7;
+  --site-panel: #ffffff;
+  --site-control-background: #eef1f4;
+  --site-text: #202830;
+  --site-muted: #56616d;
+  --site-border: rgba(32, 40, 48, 0.22);
+  --site-hover: #e0e5ea;
+  --site-accent: #2563eb;
+  --site-link: #1849a9;
+  --site-surface-overlay: rgba(255, 255, 255, 0.88);
+  --site-control-overlay: rgba(255, 255, 255, 0.68);
+  --site-control-hover: rgba(255, 255, 255, 0.9);
+  --site-image-overlay: rgba(0, 0, 0, 0.12);
+  --site-project-overlay: rgba(255, 255, 255, 0.36);
+  --site-input-background: rgba(255, 255, 255, 0.9);
+  --site-modal-background: #ffffff;
+  --site-modal-backdrop: rgba(0, 0, 0, 0.45);
+  --site-shadow: 0 20px 60px rgba(0, 0, 0, 0.16);
 }
 
 .site-theme-toggle {

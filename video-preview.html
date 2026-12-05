@@ -151,13 +151,13 @@
       display: grid;
       place-items: center;
       overflow: hidden;
-      background: #080808;
+      background: var(--bg);
     }
     #video-player {
       width: 100%;
       height: 100%;
       object-fit: contain;
-      background: #000000;
+      background: var(--bg);
     }
     #status {
       position: absolute;
@@ -190,8 +190,8 @@
       <button type="button" id="previous-video" title="Предыдущее видео" aria-label="Предыдущее видео" disabled><i class="icon" data-lucide="chevron-left" aria-hidden="true"></i></button>
       <button type="button" id="next-video" title="Следующее видео" aria-label="Следующее видео" disabled><i class="icon" data-lucide="chevron-right" aria-hidden="true"></i></button>
       <button type="button" id="fullscreen" title="Полноэкранный режим" aria-label="Полноэкранный режим" disabled><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
-      <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Тёмная тема" aria-pressed="false" title="Переключить на тёмную тему">
-        <span data-theme-icon aria-hidden="true">☾</span>
+      <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Переключить на светлую тему" aria-pressed="true" title="Переключить на светлую тему">
+        <span data-theme-icon aria-hidden="true">☀</span>
       </button>
     </div>
   </header>
