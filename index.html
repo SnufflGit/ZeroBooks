@@ -4,6 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>ZeroBooks</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/theme.css">
   <style>
     * { box-sizing: border-box; }
     body {
@@ -15,35 +17,38 @@
       align-content: center;
       gap: 20px;
       padding: 24px 0;
-      background-color: #111111;
+      background-color: var(--site-background);
       background-image: url("/siteimage/Обложка.webp?v=2");
       background-position: center top;
       background-size: cover;
       background-repeat: no-repeat;
       background-attachment: fixed;
-      color: #ffffff;
+      color: var(--site-text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      background: rgba(0, 0, 0, 0.48);
+      background: var(--site-image-overlay);
     }
     main {
       position: relative;
       z-index: 1;
       width: min(680px, calc(100% - 32px));
       padding: 28px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid var(--site-border);
       border-radius: 18px;
-      background: rgba(20, 20, 20, 0.78);
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+      background: var(--site-surface-overlay);
+      box-shadow: var(--site-shadow);
       text-align: center;
     }
     h1 {
       margin: 0 0 22px;
       font-size: clamp(28px, 6vw, 52px);
+    }
+    main > .site-theme-toggle {
+      margin: 0 auto 18px;
     }
     nav {
       display: grid;
@@ -58,10 +63,10 @@
     }
     .opds-info {
       padding: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid var(--site-border);
       border-radius: 12px;
-      background: rgba(20, 20, 20, 0.78);
-      color: rgba(255, 255, 255, 0.82);
+      background: var(--site-surface-overlay);
+      color: var(--site-text);
       font-size: 14px;
       line-height: 1.45;
     }
@@ -71,7 +76,7 @@
       font-weight: 700;
     }
     .opds-info summary:focus-visible {
-      outline: 2px solid #ffffff;
+      outline: 2px solid var(--site-accent);
       outline-offset: 3px;
     }
     .opds-info[open] summary {
@@ -88,28 +93,28 @@
       gap: 8px;
     }
     .opds-url {
-      color: #ffffff;
+      color: var(--site-link);
       overflow-wrap: anywhere;
     }
     .opds-copy-button {
       padding: 6px 10px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid var(--site-border);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+      background: var(--site-control-overlay);
+      color: var(--site-text);
       font: inherit;
       cursor: pointer;
     }
     .opds-copy-button:hover,
     .opds-copy-button:focus-visible {
-      background: rgba(255, 255, 255, 0.22);
-      outline: 2px solid #ffffff;
+      background: var(--site-control-hover);
+      outline: 2px solid var(--site-accent);
       outline-offset: 2px;
     }
     .contact-link {
       display: inline-block;
       margin-top: 14px;
-      color: #ffffff;
+      color: var(--site-link);
       font-weight: 600;
     }
     .contact-link[aria-disabled="true"] {
@@ -123,14 +128,14 @@
       max-height: calc(100% - 32px);
       padding: 24px;
       overflow: auto;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid var(--site-border);
       border-radius: 16px;
-      background: #171717;
-      color: #ffffff;
-      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.6);
+      background: var(--site-modal-background);
+      color: var(--site-text);
+      box-shadow: var(--site-shadow);
     }
     #contact-dialog::backdrop {
-      background: rgba(0, 0, 0, 0.72);
+      background: var(--site-modal-backdrop);
     }
     .contact-info {
       text-align: left;
@@ -141,7 +146,7 @@
       font-size: 18px;
     }
     .contact-info p {
-      color: rgba(255, 255, 255, 0.82);
+      color: var(--site-muted);
       line-height: 1.5;
     }
     .contact-info label {
@@ -155,10 +160,10 @@
       width: 100%;
       margin-top: 6px;
       padding: 11px 12px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid var(--site-border);
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
+      background: var(--site-input-background);
+      color: var(--site-text);
       font: inherit;
     }
     .contact-info textarea {
@@ -167,21 +172,21 @@
     }
     .contact-info input::placeholder,
     .contact-info textarea::placeholder {
-      color: rgba(255, 255, 255, 0.65);
+      color: var(--site-muted);
     }
     .contact-info input:focus-visible,
     .contact-info textarea:focus-visible {
-      outline: 2px solid #ffffff;
+      outline: 2px solid var(--site-accent);
       outline-offset: 2px;
     }
     .contact-info button {
       width: 100%;
       margin-top: 16px;
       padding: 13px;
-      border: 1px solid rgba(255, 255, 255, 0.35);
+      border: 1px solid var(--site-border);
       border-radius: 10px;
-      background: rgba(255, 255, 255, 0.16);
-      color: #ffffff;
+      background: var(--site-control-overlay);
+      color: var(--site-text);
       font: inherit;
       font-weight: 700;
       cursor: pointer;
@@ -216,10 +221,10 @@
       justify-content: center;
       gap: 10px;
       padding: 18px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
+      border: 1px solid var(--site-border);
       border-radius: 12px;
-      background: rgba(255, 255, 255, 0.12);
-      color: #ffffff;
+      background: var(--site-control-overlay);
+      color: var(--site-text);
       font-size: 20px;
       font-weight: 700;
       text-decoration: none;
@@ -230,8 +235,8 @@
       flex: 0 0 auto;
     }
     nav a:hover, nav a:focus-visible {
-      background: rgba(255, 255, 255, 0.22);
-      outline: 2px solid #ffffff;
+      background: var(--site-control-hover);
+      outline: 2px solid var(--site-accent);
       outline-offset: 3px;
     }
     .opds-url {
@@ -257,6 +262,9 @@
 <body>
   <main>
     <h1>ZeroBooks</h1>
+    <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Тёмная тема" aria-pressed="false" title="Переключить на тёмную тему">
+      <span data-theme-icon aria-hidden="true">☾</span>
+    </button>
     <nav aria-label="Разделы">
       <a href="preview.html"><i class="icon" data-lucide="images" aria-hidden="true"></i>Нейрослоп</a>
       <a href="project.html"><i class="icon" data-lucide="book-open" aria-hidden="true"></i>Проект Нулевой</a>

@@ -4,16 +4,18 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Проект Нулевой</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/theme.css">
   <style>
     * { box-sizing: border-box; }
-    html { background: #151515; }
+    html { background: var(--site-background); }
     body {
       min-height: 100vh;
       min-height: 100svh;
       margin: 0;
       isolation: isolate;
       background: transparent;
-      color: #ffffff;
+      color: var(--site-text);
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     }
     body::before {
@@ -21,9 +23,9 @@
       position: fixed;
       inset: 0;
       z-index: -1;
-      background-color: #151515;
+      background-color: var(--site-background);
       background-image:
-        linear-gradient(rgba(8, 8, 8, 0.72), rgba(8, 8, 8, 0.72)),
+        linear-gradient(var(--site-project-overlay), var(--site-project-overlay)),
         url("/siteimage/Нулевой. Фон.webp?v=2");
       background-position: center center, center center;
       background-size: cover, contain;
@@ -41,6 +43,11 @@
       gap: 12px;
       margin-bottom: 24px;
     }
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
     h1 {
       margin: 0;
       font-size: clamp(32px, 7vw, 56px);
@@ -50,11 +57,11 @@
       align-items: center;
       gap: 8px;
       padding: 10px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.4);
+      border: 1px solid var(--site-border);
       border-radius: 8px;
-      color: #ffffff;
+      color: var(--site-text);
       text-decoration: none;
-      background: rgba(20, 20, 20, 0.72);
+      background: var(--site-surface-overlay);
     }
     .icon {
       width: 18px;
@@ -64,7 +71,7 @@
     #status {
       min-height: 24px;
       margin: 0 0 14px;
-      color: #dddddd;
+      color: var(--site-muted);
     }
     #books-disclosure > summary {
       margin-bottom: 14px;
@@ -73,7 +80,7 @@
       font-weight: 700;
     }
     #books-disclosure > summary:focus-visible {
-      outline: 2px solid #ffffff;
+      outline: 2px solid var(--site-accent);
       outline-offset: 3px;
     }
     #catalog {
@@ -86,10 +93,10 @@
       flex-direction: column;
       min-height: 120px;
       padding: 18px;
-      border: 1px solid rgba(255, 255, 255, 0.26);
+      border: 1px solid var(--site-border);
       border-radius: 12px;
-      background: rgba(20, 20, 20, 0.82);
-      color: #ffffff;
+      background: var(--site-surface-overlay);
+      color: var(--site-text);
       text-decoration: none;
     }
     .book-cover {
@@ -98,15 +105,15 @@
       height: 220px;
       margin: 0 auto 14px;
       border-radius: 8px;
-      background: rgba(255, 255, 255, 0.06);
+      background: var(--site-control-background);
       object-fit: contain;
     }
     .book-info {
       margin-top: auto;
     }
     .book:hover, .book:focus-visible {
-      background: rgba(50, 50, 50, 0.92);
-      outline: 2px solid #ffffff;
+      background: var(--site-hover);
+      outline: 2px solid var(--site-accent);
       outline-offset: 3px;
     }
     .book-name {
@@ -117,7 +124,7 @@
       overflow-wrap: anywhere;
     }
     .book-type {
-      color: #cccccc;
+      color: var(--site-muted);
       font-size: 13px;
     }
     .images-link, .videos-link, .music-link {
@@ -126,17 +133,17 @@
       gap: 8px;
       margin-top: 20px;
       padding: 10px 14px;
-      border: 1px solid rgba(255, 255, 255, 0.3);
+      border: 1px solid var(--site-border);
       border-radius: 8px;
-      background: rgba(20, 20, 20, 0.72);
-      color: #ffffff;
+      background: var(--site-surface-overlay);
+      color: var(--site-text);
       text-decoration: none;
     }
     .images-link:hover, .images-link:focus-visible,
     .videos-link:hover, .videos-link:focus-visible,
     .music-link:hover, .music-link:focus-visible {
-      background: rgba(50, 50, 50, 0.92);
-      outline: 2px solid #ffffff;
+      background: var(--site-hover);
+      outline: 2px solid var(--site-accent);
       outline-offset: 3px;
     }
   </style>
@@ -145,7 +152,12 @@
   <main>
     <header>
       <h1>Проект Нулевой</h1>
-      <a class="back" href="index.html"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i>На главную</a>
+      <div class="header-actions">
+        <button class="site-theme-toggle" type="button" data-site-theme-toggle aria-label="Тёмная тема" aria-pressed="false" title="Переключить на тёмную тему">
+          <span data-theme-icon aria-hidden="true">☾</span>
+        </button>
+        <a class="back" href="index.html"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i>На главную</a>
+      </div>
     </header>
     <p id="status">Обновление каталога...</p>
     <details id="books-disclosure" open>

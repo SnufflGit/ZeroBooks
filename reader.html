@@ -4,26 +4,16 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Онлайн-читалка</title>
+  <script src="assets/theme.js"></script>
+  <link rel="stylesheet" href="assets/theme.css">
   <script src="assets/vendor/jszip-3.10.2.min.js"></script>
   <script src="assets/vendor/epubjs-0.3.93.min.js"></script>
   <style>
     :root {
-      --bg: #f4f4f6;
-      --card: #ffffff;
-      --text: #1a1a1a;
-      --border: #dcdce0;
-    }
-    body.dark {
-      --bg: #121212;
-      --card: #1e1e1e;
-      --text: #e0e0e0;
-      --border: #333333;
-    }
-    body.sepia {
-      --bg: #f4ecd8;
-      --card: #fbf5e6;
-      --text: #433422;
-      --border: #dfd3b8;
+      --bg: var(--site-background);
+      --card: var(--site-panel);
+      --text: var(--site-text);
+      --border: var(--site-border);
     }
     * { box-sizing: border-box; }
     body {
