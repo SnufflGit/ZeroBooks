@@ -65,16 +65,46 @@
       font-size: 14px;
       line-height: 1.45;
     }
-    .opds-info h2 {
-      margin: 0 0 6px;
+    .opds-info summary {
+      cursor: pointer;
       font-size: 16px;
+      font-weight: 700;
+    }
+    .opds-info summary:focus-visible {
+      outline: 2px solid #ffffff;
+      outline-offset: 3px;
+    }
+    .opds-info[open] summary {
+      margin-bottom: 6px;
     }
     .opds-info p {
       margin: 4px 0;
     }
+    .opds-url-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
     .opds-url {
       color: #ffffff;
       overflow-wrap: anywhere;
+    }
+    .opds-copy-button {
+      padding: 6px 10px;
+      border: 1px solid rgba(255, 255, 255, 0.35);
+      border-radius: 8px;
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font: inherit;
+      cursor: pointer;
+    }
+    .opds-copy-button:hover,
+    .opds-copy-button:focus-visible {
+      background: rgba(255, 255, 255, 0.22);
+      outline: 2px solid #ffffff;
+      outline-offset: 2px;
     }
     .contact-link {
       display: inline-block;
@@ -233,13 +263,17 @@
     </nav>
   </main>
   <footer>
-    <section class="opds-info" aria-labelledby="opds-heading">
-      <h2 id="opds-heading">Подключение книжной ленты</h2>
+    <details class="opds-info">
+      <summary>Подключение книжной ленты</summary>
       <p>В приложении для чтения добавьте OPDS-каталог по адресу:</p>
-      <p><a class="opds-url" href="https://book.snuffl.ru/opds.xml">https://book.snuffl.ru/opds.xml</a></p>
+      <p class="opds-url-row">
+        <a class="opds-url" href="https://book.snuffl.ru/opds.xml">https://book.snuffl.ru/opds.xml</a>
+        <button class="opds-copy-button" id="copy-opds-url" type="button">Скопировать ссылку</button>
+      </p>
+      <p id="opds-copy-status" role="status" aria-live="polite"></p>
       <p>Формат ленты: OPDS (Atom/XML). Авторизация не требуется; книги доступны в формате EPUB.</p>
       <p>Лента обновляется автоматически при публикации изменений на сайте.</p>
-    </section>
+    </details>
     <a class="contact-link" id="contact-open" href="#contact-dialog" aria-haspopup="dialog" aria-disabled="true" tabindex="-1">Написать автору сайта</a>
   </footer>
   <dialog id="contact-dialog" aria-labelledby="contact-heading">
@@ -264,6 +298,20 @@
   <script>
     if (window.lucide) lucide.createIcons();
     else console.error("Не удалось загрузить Lucide.");
+
+    const opdsUrl = document.querySelector(".opds-url");
+    const copyOpdsUrlButton = document.getElementById("copy-opds-url");
+    const opdsCopyStatus = document.getElementById("opds-copy-status");
+    copyOpdsUrlButton.addEventListener("click", async () => {
+      try {
+        if (!navigator.clipboard?.writeText) throw new Error("Clipboard API is unavailable");
+        await navigator.clipboard.writeText(opdsUrl.href);
+        opdsCopyStatus.textContent = "Ссылка скопирована.";
+      } catch (error) {
+        console.error("Could not copy OPDS URL:", error);
+        opdsCopyStatus.textContent = "Не удалось скопировать ссылку. Скопируйте её вручную.";
+      }
+    });
 
     const contactForm = document.getElementById("contact-form");
     const contactDialog = document.getElementById("contact-dialog");
