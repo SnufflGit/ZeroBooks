@@ -173,6 +173,16 @@
       text-align: center;
       overflow-wrap: anywhere;
     }
+    #current-track-cover {
+      width: min(320px, 70vw);
+      max-height: 320px;
+      aspect-ratio: 1 / 1;
+      object-fit: cover;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 12px 40px rgba(0, 0, 0, 0.28);
+    }
+    #current-track-cover[hidden] { display: none; }
     #audio-player {
       width: min(760px, 100%);
     }
@@ -225,6 +235,7 @@
   <main>
     <nav id="playlist" aria-label="Список музыки"></nav>
     <section id="player-container" aria-label="Прослушивание музыки">
+      <img id="current-track-cover" alt="" hidden>
       <h2 id="current-track"></h2>
       <p id="status" role="status" aria-live="polite">Загрузка списка музыки…</p>
       <audio id="audio-player" controls preload="metadata" hidden></audio>
@@ -236,6 +247,7 @@
     const AUDIO_EXTENSIONS = /\.(?:aac|flac|m4a|mp3|oga|ogg|opus|wav)$/i;
     const playlist = document.getElementById("playlist");
     const player = document.getElementById("audio-player");
+    const currentTrackCover = document.getElementById("current-track-cover");
     const currentTrack = document.getElementById("current-track");
     const status = document.getElementById("status");
     const previousButton = document.getElementById("previous-track");
@@ -281,6 +293,16 @@
       const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
       const fileName = relativePath.split("/").pop();
       currentTrack.textContent = "Папка: " + folderPath + " | Файл: " + fileName;
+      currentTrackCover.hidden = true;
+      currentTrackCover.removeAttribute("src");
+      currentTrackCover.src = encodePath(MUSIC_DIRECTORY + "posters/" + relativePath + ".jpg");
+      currentTrackCover.alt = "Обложка трека " + titleFromPath(tracks[index]);
+      currentTrackCover.onload = () => {
+        currentTrackCover.hidden = false;
+      };
+      currentTrackCover.onerror = () => {
+        currentTrackCover.hidden = true;
+      };
       status.hidden = false;
       status.textContent = "Загрузка аудио…";
       player.hidden = false;
@@ -309,6 +331,8 @@
       player.load();
       player.hidden = true;
       currentTrack.textContent = "";
+      currentTrackCover.hidden = true;
+      currentTrackCover.removeAttribute("src");
       previousButton.disabled = true;
       nextButton.disabled = true;
 
