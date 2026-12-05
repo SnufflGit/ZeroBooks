@@ -665,7 +665,7 @@
     const themeColors = {
       light: { text: "#1a1a1a", background: "#ffffff" },
       sepia: { text: "#433422", background: "#fbf5e6" },
-      dark: { text: "#e0e0e0", background: "#1e1e1e" }
+      dark: { text: "#e0e0e0", background: "#111111" }
     };
     Object.entries(themeColors).forEach(([theme, colors]) => {
       rendition.themes.register(theme, {
@@ -682,15 +682,15 @@
       rendition.themes.override("background-color", themeColors[theme].background, true);
     }
 
-    const themes = [
+    const availableThemes = [
       { name: "светлая", value: "light", icon: "sun" },
       { name: "сепия", value: "sepia", icon: "scroll-text" },
       { name: "тёмная", value: "dark", icon: "moon" }
     ];
-    let activeThemeIndex = themes.findIndex((theme) =>
-      theme.value === document.documentElement.dataset.siteTheme
-    );
-    if (activeThemeIndex < 0) activeThemeIndex = 2;
+    const themes = document.documentElement.dataset.siteTheme === "light"
+      ? availableThemes
+      : [availableThemes[2], availableThemes[1], availableThemes[0]];
+    let activeThemeIndex = 0;
     const themeToggle = document.getElementById("theme-toggle");
     function setButtonIcon(button, iconName) {
       const icon = document.createElement("i");
