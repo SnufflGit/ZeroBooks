@@ -53,7 +53,6 @@
     button, a.btn, select {
       min-width: 40px;
       min-height: 38px;
-      height: 38px;
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 7px;
@@ -63,6 +62,11 @@
       cursor: pointer;
       text-decoration: none;
       text-align: center;
+    }
+    .controls > button,
+    .controls > a.btn,
+    .controls > select {
+      height: 38px;
     }
     .controls > button:not(#zoom-reset),
     .controls > a.btn {
