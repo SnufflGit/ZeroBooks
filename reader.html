@@ -671,12 +671,18 @@
       sepia: "#433422",
       dark: "#e0e0e0"
     };
+    const themeBackgroundColors = {
+      light: "#ffffff",
+      sepia: "#fbf5e6",
+      dark: "#1e1e1e"
+    };
 
     function setTheme(theme) {
       document.body.classList.remove("light", "dark", "sepia");
       document.body.classList.add(theme);
       rendition.themes.select(theme);
-      rendition.themes.override("color", themeTextColors[theme]);
+      rendition.themes.override("color", themeTextColors[theme], true);
+      rendition.themes.override("background-color", themeBackgroundColors[theme], true);
     }
 
     const themes = [
