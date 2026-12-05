@@ -42,6 +42,9 @@ jobs:
       - name: Generate video posters
         run: python scripts/generate_video_posters.py
 
+      - name: Generate music posters
+        run: python scripts/generate_music_posters.py
+
       - name: Extract book cover previews
         run: python scripts/extract_epub_covers.py
 

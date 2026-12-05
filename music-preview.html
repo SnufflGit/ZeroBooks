@@ -124,6 +124,26 @@
       border-color: var(--accent);
       box-shadow: 0 0 0 1px var(--accent);
     }
+    .track-cover {
+      width: 68px;
+      height: 68px;
+      flex: 0 0 68px;
+      position: relative;
+      display: grid;
+      place-items: center;
+      overflow: hidden;
+      border-radius: 6px;
+      background: var(--panel);
+    }
+    .track-cover img {
+      width: 100%;
+      height: 100%;
+      display: block;
+      object-fit: cover;
+    }
+    .track-cover img[hidden] {
+      display: none;
+    }
     .music-symbol {
       flex: 0 0 auto;
       color: var(--site-muted);
@@ -309,15 +329,32 @@
         button.setAttribute("aria-label", "Выбрать трек: " + titleFromPath(path));
         button.setAttribute("aria-pressed", "false");
 
+        const cover = document.createElement("span");
+        cover.className = "track-cover";
+
+        const coverImage = document.createElement("img");
+        coverImage.src = encodePath(MUSIC_DIRECTORY + "posters/" + path.slice(MUSIC_DIRECTORY.length) + ".jpg");
+        coverImage.alt = "";
+        coverImage.loading = "lazy";
+
         const symbol = document.createElement("span");
         symbol.className = "music-symbol";
         symbol.setAttribute("aria-hidden", "true");
         symbol.textContent = "♫";
+        cover.append(coverImage, symbol);
+
+        coverImage.onload = () => {
+          symbol.hidden = true;
+          cover.replaceChildren(coverImage);
+        };
+        coverImage.onerror = () => {
+          coverImage.hidden = true;
+        };
 
         const title = document.createElement("span");
         title.className = "track-title";
         title.textContent = titleFromPath(path);
-        button.append(symbol, title);
+        button.append(cover, title);
         button.addEventListener("click", () => selectTrack(index));
         button.addEventListener("dblclick", () => playTrack(index));
         item.appendChild(button);
