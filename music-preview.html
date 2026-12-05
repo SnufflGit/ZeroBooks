@@ -227,6 +227,19 @@
       player.load();
     }
 
+    async function playTrack(index) {
+      if (index < 0 || index >= tracks.length) return;
+      if (selectedIndex !== index) selectTrack(index);
+
+      try {
+        await player.play();
+      } catch (error) {
+        console.error("Не удалось начать воспроизведение аудиозаписи", error);
+        status.hidden = false;
+        status.textContent = "Не удалось начать воспроизведение аудиозаписи.";
+      }
+    }
+
     function renderPlaylist() {
       playlist.replaceChildren();
       selectedIndex = -1;
@@ -251,6 +264,7 @@
         const button = document.createElement("button");
         button.className = "track-select";
         button.type = "button";
+        button.title = "Дважды щёлкните для воспроизведения";
         button.setAttribute("aria-label", "Выбрать трек: " + titleFromPath(path));
         button.setAttribute("aria-pressed", "false");
 
@@ -264,6 +278,7 @@
         title.textContent = titleFromPath(path);
         button.append(symbol, title);
         button.addEventListener("click", () => selectTrack(index));
+        button.addEventListener("dblclick", () => playTrack(index));
         item.appendChild(button);
         playlist.appendChild(item);
       });

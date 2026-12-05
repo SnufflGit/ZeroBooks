@@ -252,6 +252,19 @@
       player.load();
     }
 
+    async function playVideo(index) {
+      if (index < 0 || index >= videos.length) return;
+      if (selectedIndex !== index) selectVideo(index);
+
+      try {
+        await player.play();
+      } catch (error) {
+        console.error("Не удалось начать воспроизведение видео", error);
+        status.hidden = false;
+        status.textContent = "Не удалось начать воспроизведение видео.";
+      }
+    }
+
     function renderGallery() {
       gallery.replaceChildren();
       selectedIndex = -1;
@@ -276,6 +289,7 @@
         const button = document.createElement("button");
         button.className = "video-select";
         button.type = "button";
+        button.title = "Дважды щёлкните для воспроизведения";
         button.setAttribute("aria-label", "Выбрать видео: " + titleFromPath(path));
         button.setAttribute("aria-pressed", "false");
 
@@ -303,6 +317,7 @@
         posterThumbnail.appendChild(playIcon);
         button.append(posterThumbnail, title);
         button.addEventListener("click", () => selectVideo(index));
+        button.addEventListener("dblclick", () => playVideo(index));
 
         item.appendChild(button);
         gallery.appendChild(item);
