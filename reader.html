@@ -662,27 +662,24 @@
       spreadToggle.setAttribute("aria-pressed", String(twoPageView));
     });
 
-    rendition.themes.register("light", { body: { color: "#1a1a1a", background: "#ffffff" } });
-    rendition.themes.register("sepia", { body: { color: "#433422", background: "#fbf5e6" } });
-    rendition.themes.register("dark", { body: { color: "#e0e0e0", background: "#1e1e1e" } });
-
-    const themeTextColors = {
-      light: "#1a1a1a",
-      sepia: "#433422",
-      dark: "#e0e0e0"
+    const themeColors = {
+      light: { text: "#1a1a1a", background: "#ffffff" },
+      sepia: { text: "#433422", background: "#fbf5e6" },
+      dark: { text: "#e0e0e0", background: "#1e1e1e" }
     };
-    const themeBackgroundColors = {
-      light: "#ffffff",
-      sepia: "#fbf5e6",
-      dark: "#1e1e1e"
-    };
+    Object.entries(themeColors).forEach(([theme, colors]) => {
+      rendition.themes.register(theme, {
+        [`body.${theme}`]: { color: colors.text, background: colors.background },
+        [`body.${theme} *`]: { color: `${colors.text} !important` }
+      });
+    });
 
     function setTheme(theme) {
       document.body.classList.remove("light", "dark", "sepia");
       document.body.classList.add(theme);
       rendition.themes.select(theme);
-      rendition.themes.override("color", themeTextColors[theme], true);
-      rendition.themes.override("background-color", themeBackgroundColors[theme], true);
+      rendition.themes.override("color", themeColors[theme].text, true);
+      rendition.themes.override("background-color", themeColors[theme].background, true);
     }
 
     const themes = [
