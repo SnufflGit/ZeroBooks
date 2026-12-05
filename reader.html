@@ -4,8 +4,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Онлайн-читалка</title>
-  <script src="https://cdn.jsdelivr.net/npm/jszip@3/dist/jszip.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/epubjs@0.3/dist/epub.min.js"></script>
+  <script src="assets/vendor/jszip-3.10.2.min.js"></script>
+  <script src="assets/vendor/epubjs-0.3.93.min.js"></script>
   <style>
     :root {
       --bg: #f4f4f6;
@@ -352,7 +352,13 @@
     const backPage = urlParams.get("back");
     document.getElementById("back-link").href = backPage === "index.html" ? backPage : "project.html";
 
-    let bookFile = urlParams.get("book") || DEFAULT_BOOK;
+    const requestedBook = urlParams.get("book");
+    if (requestedBook && /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(requestedBook.trimStart())) {
+      document.getElementById("status").textContent = "Ошибка: указан недопустимый путь к книге.";
+      throw new Error("Remote EPUB URLs are not allowed");
+    }
+
+    let bookFile = requestedBook || DEFAULT_BOOK;
     if (bookFile.startsWith("books/")) {
       bookFile = BOOK_DIRECTORY + bookFile.slice("books/".length);
     } else if (!bookFile.startsWith(BOOK_DIRECTORY)) {
