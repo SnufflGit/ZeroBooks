@@ -256,7 +256,11 @@
       previousButton.disabled = index === 0;
       nextButton.disabled = index === tracks.length - 1;
       player.pause();
-      currentTrack.textContent = titleFromPath(tracks[index]);
+      const relativePath = tracks[index].slice(MUSIC_DIRECTORY.length);
+      const slashIndex = relativePath.lastIndexOf("/");
+      const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
+      const fileName = relativePath.split("/").pop();
+      currentTrack.textContent = "Папка: " + folderPath + " | Файл: " + fileName;
       status.hidden = false;
       status.textContent = "Загрузка аудио…";
       player.hidden = false;

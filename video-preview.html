@@ -172,6 +172,26 @@
       overflow: hidden;
       background: var(--bg);
     }
+    #current-media-label {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 2;
+      max-width: calc(100% - 24px);
+      margin: 0;
+      padding: 6px 10px;
+      transform: translateX(-50%);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--site-surface-overlay);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: center;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+    #current-media-label:empty { display: none; }
     #video-player {
       width: 100%;
       height: 100%;
@@ -231,6 +251,7 @@
   <main>
     <aside id="gallery" aria-label="Список видео"></aside>
     <section id="player-container" aria-label="Просмотр видео">
+      <p id="current-media-label"></p>
       <p id="status" role="status" aria-live="polite">Загрузка списка видео…</p>
       <video id="video-player" controls playsinline preload="metadata" hidden></video>
     </section>
@@ -242,6 +263,7 @@
     const gallery = document.getElementById("gallery");
     const player = document.getElementById("video-player");
     const status = document.getElementById("status");
+    const currentMediaLabel = document.getElementById("current-media-label");
     const previousButton = document.getElementById("previous-video");
     const nextButton = document.getElementById("next-video");
     const fullscreenButton = document.getElementById("fullscreen");
@@ -272,6 +294,11 @@
       if (index < 0 || index >= videos.length) return;
 
       selectedIndex = index;
+      const relativePath = videos[index].slice(VIDEO_DIRECTORY.length);
+      const slashIndex = relativePath.lastIndexOf("/");
+      const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
+      const fileName = relativePath.split("/").pop();
+      currentMediaLabel.textContent = "Папка: " + folderPath + " | Файл: " + fileName;
       const posterPath = encodePath(VIDEO_DIRECTORY + "posters/" + videos[index].slice(VIDEO_DIRECTORY.length) + ".jpg");
       const buttons = gallery.querySelectorAll(".video-select");
       buttons.forEach((button, buttonIndex) => {
@@ -307,6 +334,7 @@
     function renderGallery() {
       gallery.replaceChildren();
       selectedIndex = -1;
+      currentMediaLabel.textContent = "";
       player.pause();
       player.removeAttribute("src");
       player.load();

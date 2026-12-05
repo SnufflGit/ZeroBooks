@@ -421,10 +421,19 @@
     downloadLink.download = bookFile.split("/").pop();
 
     const book = ePub(encodedBookFile);
+    const spreadModeStorageKey = "epub-spread-mode";
+    let savedSpreadMode = "none";
+    try {
+      savedSpreadMode = localStorage.getItem(spreadModeStorageKey) === "always"
+        ? "always"
+        : "none";
+    } catch (error) {
+      console.error("Не удалось прочитать сохранённый режим разворота.", error);
+    }
     const rendition = book.renderTo("viewer", {
       width: "100%",
       height: "100%",
-      spread: "none"
+      spread: savedSpreadMode
     });
     book.spine.hooks.content.register((doc) => {
       doc.querySelectorAll("h1, h2, h3, h4, h5, h6").forEach((heading) => {
@@ -669,10 +678,10 @@
       rendition.themes.fontSize(fontSize + "%");
     }
 
-    let twoPageView = false;
+    let twoPageView = savedSpreadMode === "always";
     const spreadToggle = document.getElementById("spread-toggle");
-    spreadToggle.addEventListener("click", () => {
-      twoPageView = !twoPageView;
+    function applySpreadView(enabled) {
+      twoPageView = enabled;
       document.getElementById("viewer").classList.toggle("two-page-view", twoPageView);
       rendition.spread(twoPageView ? "always" : "none");
 
@@ -681,7 +690,16 @@
       spreadToggle.title = label;
       spreadToggle.setAttribute("aria-label", label);
       spreadToggle.setAttribute("aria-pressed", String(twoPageView));
+    }
+    spreadToggle.addEventListener("click", () => {
+      applySpreadView(!twoPageView);
+      try {
+        localStorage.setItem(spreadModeStorageKey, twoPageView ? "always" : "none");
+      } catch (error) {
+        console.error("Не удалось сохранить режим разворота.", error);
+      }
     });
+    applySpreadView(twoPageView);
 
     const themeColors = {
       light: { text: "#1a1a1a", background: "#ffffff" },

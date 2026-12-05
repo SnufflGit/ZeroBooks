@@ -181,10 +181,30 @@
       background: var(--bg);
     }
     #viewport.dragging { cursor: grabbing; }
+    #current-media-label {
+      position: absolute;
+      top: 12px;
+      left: 50%;
+      z-index: 2;
+      max-width: calc(100% - 24px);
+      margin: 0;
+      padding: 6px 10px;
+      transform: translateX(-50%);
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      background: var(--site-surface-overlay);
+      color: var(--text);
+      font-size: 13px;
+      line-height: 1.25;
+      text-align: center;
+      overflow-wrap: anywhere;
+      pointer-events: none;
+    }
+    #current-media-label:empty { display: none; }
     #preview-image {
       position: absolute;
       left: 50%;
-      top: 16px;
+      top: 56px;
       max-width: none;
       max-height: none;
       user-select: none;
@@ -290,6 +310,7 @@
   <main>
     <aside id="gallery" aria-label="Миниатюры изображений"></aside>
     <section id="viewport" aria-label="Просмотр изображения">
+      <p id="current-media-label"></p>
       <div id="status">Выберите изображение</div>
       <img id="preview-image" alt="" draggable="false" hidden>
     </section>
@@ -304,6 +325,7 @@
     const viewport = document.getElementById("viewport");
     const previewImage = document.getElementById("preview-image");
     const status = document.getElementById("status");
+    const currentMediaLabel = document.getElementById("current-media-label");
     const zoomValue = document.getElementById("zoom-value");
     const backLink = document.getElementById("back-link");
     const folderSelector = document.getElementById("folder-selector");
@@ -339,7 +361,7 @@
       previewImage.style.width = baseWidth * scale + "px";
       previewImage.style.height = baseHeight * scale + "px";
       previewImage.style.left = "calc(50% + " + offsetX + "px)";
-      previewImage.style.top = (16 + offsetY) + "px";
+      previewImage.style.top = (56 + offsetY) + "px";
       previewImage.style.transform = "translateX(-50%)";
       previewImage.style.cursor = scale > 1 ? "grab" : "zoom-in";
       zoomValue.textContent = Math.round(scale * 100) + "%";
@@ -360,6 +382,11 @@
 
     function openImage(src, thumbnail) {
       currentImageSrc = src;
+      const relativePath = getRelativeImagePath(src);
+      const slashIndex = relativePath.lastIndexOf("/");
+      const folderPath = slashIndex >= 0 ? relativePath.slice(0, slashIndex) : "Корневая папка";
+      const fileName = relativePath.split("/").pop();
+      currentMediaLabel.textContent = "Папка: " + folderPath + " | Файл: " + fileName;
       document.querySelectorAll(".thumbnail").forEach((item) => {
         item.classList.remove("active");
       });
@@ -371,7 +398,7 @@
         const viewportHeight = viewport.clientHeight;
         const fitScale = Math.min(
           (viewportWidth - 40) / previewImage.naturalWidth,
-          (viewportHeight - 40) / previewImage.naturalHeight,
+          (viewportHeight - 96) / previewImage.naturalHeight,
           1
         );
 
@@ -409,6 +436,7 @@
     function renderGallery(images) {
       gallery.innerHTML = "";
       previewImage.hidden = true;
+      currentMediaLabel.textContent = "";
       status.hidden = false;
       status.textContent = images.length
         ? "Выберите изображение"
