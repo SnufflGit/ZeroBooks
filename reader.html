@@ -674,12 +674,25 @@
       });
     });
 
+    let activeTheme = document.documentElement.dataset.siteTheme === "light" ? "light" : "dark";
+    function applyThemeToContents(contents, theme) {
+      const colors = themeColors[theme];
+      const { documentElement, body } = contents.document;
+      [documentElement, body].forEach((element) => {
+        element.style.setProperty("color", colors.text, "important");
+        element.style.setProperty("background-color", colors.background, "important");
+      });
+    }
+    rendition.hooks.content.register((contents) => applyThemeToContents(contents, activeTheme));
+
     function setTheme(theme) {
+      activeTheme = theme;
       document.body.classList.remove("light", "dark", "sepia");
       document.body.classList.add(theme);
       rendition.themes.select(theme);
       rendition.themes.override("color", themeColors[theme].text, true);
       rendition.themes.override("background-color", themeColors[theme].background, true);
+      rendition.getContents().forEach((contents) => applyThemeToContents(contents, theme));
     }
 
     const availableThemes = [
