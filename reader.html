@@ -391,7 +391,7 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const backPage = urlParams.get("back");
-    document.getElementById("back-link").href = backPage === "index.html" ? backPage : "project.html";
+    document.getElementById("back-link").href = backPage === "index.html" ? "/" : "project.html";
 
     const requestedBook = urlParams.get("book");
     if (requestedBook && /^(?:[a-z][a-z\d+.-]*:|\/)/i.test(requestedBook.trimStart())) {

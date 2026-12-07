@@ -301,7 +301,7 @@
   <header>
     <h1>Каталог</h1>
     <div class="controls">
-      <a id="back-link" class="btn" href="index.html" title="На главную" aria-label="На главную"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
+      <a id="back-link" class="btn" href="/" title="На главную" aria-label="На главную"><i class="icon" data-lucide="arrow-left" aria-hidden="true"></i></a>
       <select id="folder-selector" aria-label="Папка изображений">
         <option value="">Все изображения</option>
       </select>
@@ -353,7 +353,7 @@
       document.querySelector("header h1").textContent = "Иллюстрации проекта Нулевой";
     }
     const backPage = urlParams.get("back");
-    backLink.href = backPage === "project.html" ? backPage : "index.html";
+    backLink.href = backPage === "project.html" ? backPage : "/";
     let mediaByFolder = new Map();
     let allMedia = [];
 

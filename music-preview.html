@@ -269,7 +269,7 @@
     let selectedIndex = -1;
 
     const back = new URLSearchParams(window.location.search).get("back");
-    backLink.href = back === "index.html" ? back : "project.html";
+    backLink.href = back === "index.html" ? "/" : "project.html";
 
     function encodePath(path) {
       return path.split("/").map(encodeURIComponent).join("/");
