@@ -60,7 +60,7 @@ jobs:
       - name: Prepare site files
         run: |
           mkdir _site
-          cp 404.html CNAME favicon.ico index.html music-preview.html opds.xml preview.html project.html reader.html video-preview.html yandex_e5c84adb01906585.html robots.txt sitemap.xml _site/
+          cp 404.html CNAME favicon.ico index.html llm.txt music-preview.html opds.xml preview.html project.html reader.html video-preview.html yandex_e5c84adb01906585.html robots.txt sitemap.xml _site/
           cp -a assets favicons siteimage Zero _site/
 
       - name: Upload Pages artifact
