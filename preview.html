@@ -65,8 +65,8 @@
       gap: 8px;
     }
     button, a.btn, select {
-      min-width: 40px;
-      min-height: 38px;
+      min-width: 44px;
+      min-height: 44px;
       padding: 8px 12px;
       border: 1px solid var(--border);
       border-radius: 7px;
@@ -77,28 +77,33 @@
       text-decoration: none;
       text-align: center;
     }
+    button, a.btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
     .controls > button,
     .controls > a.btn,
     .controls > select {
-      height: 38px;
+      height: 44px;
     }
     .controls > button:not(#zoom-reset),
     .controls > a.btn {
-      width: 38px;
-      min-width: 38px;
+      width: 44px;
+      min-width: 44px;
       padding: 0;
     }
     .controls > .site-theme-toggle {
-      width: 38px;
-      min-width: 38px;
+      width: 44px;
+      min-width: 44px;
     }
     select { max-width: 180px; }
     button:hover, a.btn:hover { background: var(--site-hover); }
     button:disabled { opacity: 0.45; cursor: default; }
     #back-link {
       display: inline-grid;
-      width: 38px;
-      min-width: 38px;
+      width: 44px;
+      min-width: 44px;
       place-items: center;
     }
     .image-nav {
@@ -275,8 +280,8 @@
         scrollbar-width: none;
       }
       #zoom-reset {
-        width: 38px;
-        min-width: 38px;
+        width: 44px;
+        min-width: 44px;
         padding: 0;
       }
       #zoom-reset .zoom-reset-label {
