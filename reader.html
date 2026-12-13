@@ -104,18 +104,6 @@
       min-height: 44px;
       padding: 0;
     }
-    .spread-toggle-icon {
-      display: block;
-      width: 24px;
-      height: 24px;
-      background-color: currentColor;
-      -webkit-mask: center / contain no-repeat url("assets/icons/reader-page.svg");
-      mask: center / contain no-repeat url("assets/icons/reader-page.svg");
-    }
-    #spread-toggle[aria-pressed="true"] .spread-toggle-icon {
-      -webkit-mask-image: url("assets/icons/reader-spread.svg");
-      mask-image: url("assets/icons/reader-spread.svg");
-    }
     .toolbar > .controls-group:first-child {
       grid-area: left;
       justify-self: start;
@@ -391,7 +379,7 @@
       <div class="controls-group">
         <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
         <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-        <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false"><span class="spread-toggle-icon" aria-hidden="true"></span></button>
+        <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false"><i class="icon" data-lucide="book" aria-hidden="true"></i></button>
         <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
         <a id="download-link" href="#" download class="btn" title="Скачать EPUB" aria-label="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i></a>
         <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
@@ -733,7 +721,7 @@
       rendition.spread(twoPageView ? "always" : "none");
 
       const label = twoPageView ? "Режим: две страницы" : "Режим: одна страница";
-      spreadToggle.textContent = twoPageView ? "2 стр." : "1 стр.";
+      setButtonIcon(spreadToggle, twoPageView ? "book-open" : "book");
       spreadToggle.title = label;
       spreadToggle.setAttribute("aria-label", label);
       spreadToggle.setAttribute("aria-pressed", String(twoPageView));
