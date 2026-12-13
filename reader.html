@@ -93,6 +93,29 @@
     }
     .controls-group { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
     .toolbar > .controls-group { flex: 0 0 auto; flex-wrap: nowrap; }
+    #spread-toggle {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 0 44px;
+      width: 44px;
+      height: 44px;
+      min-width: 44px;
+      min-height: 44px;
+      padding: 0;
+    }
+    .spread-toggle-icon {
+      display: block;
+      width: 24px;
+      height: 24px;
+      background-color: currentColor;
+      -webkit-mask: center / contain no-repeat url("assets/icons/reader-page.svg");
+      mask: center / contain no-repeat url("assets/icons/reader-page.svg");
+    }
+    #spread-toggle[aria-pressed="true"] .spread-toggle-icon {
+      -webkit-mask-image: url("assets/icons/reader-spread.svg");
+      mask-image: url("assets/icons/reader-spread.svg");
+    }
     .toolbar > .controls-group:first-child {
       grid-area: left;
       justify-self: start;
@@ -368,7 +391,7 @@
       <div class="controls-group">
         <button type="button" onclick="changeFont(-10)" title="Уменьшить шрифт">A−</button>
         <button type="button" onclick="changeFont(10)" title="Увеличить шрифт">A+</button>
-        <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false">1 стр.</button>
+        <button type="button" id="spread-toggle" title="Режим: одна страница" aria-label="Режим: одна страница" aria-pressed="false"><span class="spread-toggle-icon" aria-hidden="true"></span></button>
         <span id="reading-progress" aria-live="polite" aria-label="Прогресс чтения">—%</span>
         <a id="download-link" href="#" download class="btn" title="Скачать EPUB" aria-label="Скачать EPUB"><i class="icon" data-lucide="download" aria-hidden="true"></i></a>
         <button type="button" id="fullscreen-toggle" title="На весь экран" aria-label="На весь экран"><i class="icon" data-lucide="maximize" aria-hidden="true"></i></button>
